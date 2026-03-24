@@ -138,7 +138,7 @@ const ExplorePage = () => {
             variants={cardVariants}
             card={card}
             imageSrc={cardImages[card.id] || card.image || work_fitness_app}
-            onClick={() => navigate(`/resource/${card.id}`)}
+            onClick={() => window.open(`/resource/${card.id}`, '_blank', 'noopener,noreferrer')}
           />
         ))}
       </motion.div>

@@ -1,22 +1,29 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addWebinar } from '../../utils/dataManager'
+import { saveFile } from '../../utils/fileStorage'
 import { ensurePrivacyField, isPrivacyField } from '../../utils/downloadForm'
+import RichTextEditor from '../RichTextEditor'
 import toast from 'react-hot-toast'
+
+const stripHtml = (html) => (html || '').replace(/<[^>]*>/g, '').trim()
 
 const PublishWebinar = () => {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [speakers, setSpeakers] = useState('')
+  const [publishDate, setPublishDate] = useState('')
   const [webinarType, setWebinarType] = useState('upcoming')
   const [datetime, setDatetime] = useState('')
   const [registrationLink, setRegistrationLink] = useState('')
   const [recordedLink, setRecordedLink] = useState('')
   const [coverImage, setCoverImage] = useState(null)
+  const [logoImage, setLogoImage] = useState(null)
   const [formFields, setFormFields] = useState(() => ensurePrivacyField([]))
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState('')
+  const [formKey, setFormKey] = useState(0)
   const navigate = useNavigate()
 
   const addField = () => {
@@ -82,11 +89,23 @@ const PublishWebinar = () => {
     setCoverImage(f)
   }
 
+  const handleLogoChange = (e) => {
+    const f = e.target.files && e.target.files[0]
+    if (f && !f.type.startsWith('image/')) {
+      setErrors(prev => ({ ...prev, logo: 'Please upload a valid image file.' }))
+      setLogoImage(null)
+      return
+    }
+    setErrors(prev => ({ ...prev, logo: null }))
+    setLogoImage(f)
+  }
+
   const validate = () => {
     const e = {}
     if (!title.trim()) e.title = 'Title is required.'
-    if (!description.trim() || description.trim().length < 20) e.description = 'Please add a short description (min 20 characters).'
+    if (!stripHtml(description) || stripHtml(description).length < 20) e.description = 'Please add a short description (min 20 characters).'
     if (!speakers.trim()) e.speakers = 'Provide at least one speaker.'
+    if (!publishDate) e.publishDate = 'Select a publish date.'
     if (!coverImage) e.cover = 'Upload a cover image.'
     if (!datetime.trim()) e.datetime = 'Set the webinar date/time.'
     if (webinarType === 'upcoming') {
@@ -106,15 +125,23 @@ const PublishWebinar = () => {
 
     setSubmitting(true)
     try {
+      const logoFileId = logoImage ? `webinar_${Date.now()}_logo` : null
+      if (logoImage && logoFileId) {
+        await saveFile(logoFileId, logoImage)
+      }
+
       const payload = {
         title,
         description,
         speakers: speakers.split(',').map(s => s.trim()).filter(Boolean),
+        publishDate,
         webinarType,
         datetime: webinarType === 'upcoming' ? datetime : '',
         registrationLink: webinarType === 'upcoming' ? registrationLink : '',
         recordedLink: webinarType === 'recorded' ? recordedLink : '',
         coverImageName: coverImage ? coverImage.name : null,
+        logoName: logoImage ? logoImage.name : null,
+        logoFileId,
         downloadForm: {
           fields: ensurePrivacyField(formFields)
         }
@@ -128,10 +155,13 @@ const PublishWebinar = () => {
         setTitle('')
         setDescription('')
         setSpeakers('')
+        setPublishDate('')
         setDatetime('')
         setRegistrationLink('')
         setRecordedLink('')
         setCoverImage(null)
+        setLogoImage(null)
+        setFormKey(k => k + 1)
         setSubmitting(false)
         // Redirect after 2 seconds
         setTimeout(() => navigate('/explore'), 2000)
@@ -160,20 +190,33 @@ const PublishWebinar = () => {
 
         <div>
           <label className="block text-sm font-medium text-gray-700">Title *</label>
-          <input value={title} onChange={e => setTitle(e.target.value)} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Webinar title" />
+          <input value={title} onChange={e => setTitle(e.target.value)} dir="auto" className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Webinar title" />
           {errors.title && <div className="text-red-600 text-sm mt-1">{errors.title}</div>}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700">Description *</label>
-          <textarea value={description} onChange={e => setDescription(e.target.value)} rows={4} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Short description and key takeaways"></textarea>
+          <div className="mt-2">
+            <RichTextEditor key={formKey} onChange={setDescription} placeholder="Short description and key takeaways" hasError={!!errors.description} />
+          </div>
           {errors.description && <div className="text-red-600 text-sm mt-1">{errors.description}</div>}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700">Speakers *</label>
-          <input value={speakers} onChange={e => setSpeakers(e.target.value)} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Comma-separated speakers (e.g. Jane Doe, John Smith)" />
+          <input value={speakers} onChange={e => setSpeakers(e.target.value)} dir="auto" className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Comma-separated speakers (e.g. Jane Doe, John Smith)" />
           {errors.speakers && <div className="text-red-600 text-sm mt-1">{errors.speakers}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Publish Date *</label>
+          <input
+            type="date"
+            value={publishDate}
+            onChange={e => setPublishDate(e.target.value)}
+            className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          {errors.publishDate && <div className="text-red-600 text-sm mt-1">{errors.publishDate}</div>}
         </div>
 
         <div>
@@ -188,6 +231,20 @@ const PublishWebinar = () => {
             </div>
           </div>
           {errors.cover && <div className="text-red-600 text-sm mt-1">{errors.cover}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Logo Image</label>
+          <div className="mt-2 flex items-center gap-4">
+            <label className="cursor-pointer inline-flex items-center px-4 py-2 bg-gray-100 border border-gray-200 rounded-md hover:bg-gray-50">
+              <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
+              <span className="text-sm text-gray-700">Select Logo</span>
+            </label>
+            <div className="text-sm text-gray-600">
+              {logoImage ? `${logoImage.name} • ${Math.round(logoImage.size/1024)} KB` : 'No logo chosen'}
+            </div>
+          </div>
+          {errors.logo && <div className="text-red-600 text-sm mt-1">{errors.logo}</div>}
         </div>
 
         <div>

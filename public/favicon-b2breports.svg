@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="B2BReports favicon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#0F2FA6" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded square background -->
+  <rect width="64" height="64" rx="14" fill="url(#bg)" />
+  <!-- Bar chart icon representing "reports" -->
+  <rect x="10" y="36" width="10" height="18" rx="2" fill="white" opacity="0.9"/>
+  <rect x="27" y="24" width="10" height="30" rx="2" fill="white"/>
+  <rect x="44" y="14" width="10" height="40" rx="2" fill="white" opacity="0.9"/>
+  <!-- Trend line -->
+  <polyline points="15,34 32,22 49,12" fill="none" stroke="#60A5FA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="49" cy="12" r="3" fill="#60A5FA"/>
+</svg>

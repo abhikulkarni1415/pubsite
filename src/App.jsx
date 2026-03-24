@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
@@ -25,6 +25,8 @@ import PublishReport from './components/publish/PublishReport'
 import PublishEbook from './components/publish/PublishEbook'
 import ProtectedRoutes from './utils/ProtectedRoutes'
 import LatestResources from './components/LatestResources'
+import Unsubscribe from './components/Unsubscribe'
+import DoNotSellMyData from './components/DoNotSellMyData'
 
 const getInitialTheme = () => {
   const saved = localStorage.getItem('theme')
@@ -35,9 +37,11 @@ const getInitialTheme = () => {
   return 'light'
 }
 
-const App = () => {
+const AppLayout = () => {
   const [theme, setTheme] = useState(getInitialTheme)
   const [isContactModalOpen, setIsContactModalOpen] = useState(false)
+  const location = useLocation()
+  const isResourceDetailPage = location.pathname.startsWith('/resource/')
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -77,11 +81,11 @@ const App = () => {
   },[])
 
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <div className="relative site-content bg-gray-50 dark:bg-gray-950 transition-colors overflow-hidden">
+    <div className={`relative bg-gray-50 dark:bg-gray-950 transition-colors overflow-hidden${!isResourceDetailPage ? ' site-content' : ''}`}>
         <Toaster />
-        <Navbar theme={theme} setTheme={setTheme} onContactClick={() => setIsContactModalOpen(true)} />
+        {!isResourceDetailPage && (
+          <Navbar theme={theme} setTheme={setTheme} onContactClick={() => setIsContactModalOpen(true)} />
+        )}
         <Routes>
           <Route path="/" element={
             <>
@@ -105,8 +109,12 @@ const App = () => {
           <Route path="/assets/:assetType" element={<AssetsPage />} />
           <Route path="/resource/:resourceId" element={<ResourceDetail />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/unsubscribe" element={<Unsubscribe />} />
+          <Route path="/do-not-sell-my-data" element={<DoNotSellMyData />} />
         </Routes>
-        <Footer theme={theme} onContactClick={() => setIsContactModalOpen(true)} />
+        {!isResourceDetailPage && (
+          <Footer theme={theme} onContactClick={() => setIsContactModalOpen(true)} />
+        )}
         <ScrollToTop />
         
         {/* Contact Modal */}
@@ -119,7 +127,15 @@ const App = () => {
         {/* Custom Cursor Dot */}
         <div ref={dotRef}  className="fixed top-0 left-0 h-3 w-3 rounded-full bg-primary pointer-events-none z-[9999]"></div>
       </div>
-    </BrowserRouter>
+    )
+  }
+
+const App = () => {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppLayout />
+      </BrowserRouter>
     </AuthProvider>
   )
 }

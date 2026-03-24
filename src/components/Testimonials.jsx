@@ -44,9 +44,10 @@ const Testimonials = () => {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.2 }}
         viewport={{ once: true }}
-        className='text-center max-w-3xl mx-auto'
+        className='text-center max-w-3xl mx-auto mb-10'
       >
-        <h2 className='text-h2 leading-tight mb-8'>
+        <span className="section-badge mb-4">Testimonials</span>
+        <h2 className='text-h2 leading-tight'>
           What Our <span className='text-primary'>Clients</span> Say
         </h2>
       </motion.div>
@@ -62,23 +63,27 @@ const Testimonials = () => {
               transition={{ duration: 0.5 }}
               className='flex flex-col items-center text-center gap-8'
             >
-              {/* Profile Avatar */}
+              {/* Profile Avatar with initials */}
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.5 }}
-                className='w-20 h-20 rounded-full bg-gradient-to-br from-primary-light to-primary/20 flex items-center justify-center border-4 border-primary/30'
+                className='w-20 h-20 rounded-full bg-gradient-to-br from-primary to-blue-700 flex items-center justify-center border-4 border-primary/20 shadow-lg shadow-primary/20'
               >
-                <div className='flex flex-col items-center'>
-                  <div className='w-6 h-6 rounded-full bg-secondary'></div>
-                  <div className='w-8 h-4 rounded-full bg-secondary mt-1'></div>
-                </div>
+                <span className='text-2xl font-bold text-white tracking-wide'>
+                  {testimonialsData[currentIndex].initials}
+                </span>
               </motion.div>
 
-              {/* Testimonial Text */}
-              <p className='text-body-lg text-gray-600 dark:text-gray-300 leading-relaxed italic max-w-2xl'>
-                "{testimonialsData[currentIndex].text}"
-              </p>
+              {/* Quote icon + Testimonial Text */}
+              <div className='relative'>
+                <svg className='absolute -top-2 -left-4 w-8 h-8 text-primary/20' fill='currentColor' viewBox='0 0 32 32'>
+                  <path d='M10 8C5.6 8 2 11.6 2 16v8h8v-8H6c0-2.2 1.8-4 4-4V8zm14 0c-4.4 0-8 3.6-8 8v8h8v-8h-4c0-2.2 1.8-4 4-4V8z'/>
+                </svg>
+                <p className='text-body-lg text-gray-600 dark:text-gray-300 leading-relaxed italic max-w-2xl'>
+                  "{testimonialsData[currentIndex].text}"
+                </p>
+              </div>
 
               {/* Name and Position */}
               <div className='flex flex-col items-center gap-1'>

@@ -1,5 +1,5 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 const cards = [
   {
@@ -74,26 +74,65 @@ const getCardIcon = (id) => {
 }
 
 const AddBlog = () => {
-  return (
-    <div className="max-w-6xl mx-auto px-6 py-16">
-      <div className="text-center mb-10">
-        <h1 className="text-3xl sm:text-4xl font-semibold">What do you want to publish?</h1>
-        <p className="text-gray-600 mt-3 max-w-2xl mx-auto">Choose a content type below and provide the details on the next page. Each option opens a dedicated form to enter metadata, upload files, and add descriptions tailored to that asset type.</p>
-      </div>
+  const navigate = useNavigate()
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        {cards.map(card => (
-          <Link key={card.id} to={card.to} className="block">
-            <div className="p-6 bg-white rounded-2xl shadow-md hover:shadow-xl transition cursor-pointer h-full text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                {getCardIcon(card.id)}
+  const handleTypeChange = (e) => {
+    const selected = cards.find(c => c.id === e.target.value)
+    if (selected) navigate(selected.to)
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <div className="max-w-5xl mx-auto px-6 py-16">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <span className="section-badge">Admin Panel</span>
+          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+            What do you want to publish?
+          </h1>
+          <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
+            Choose a content type below. Each option opens a dedicated form to enter metadata, upload files, and add descriptions tailored to that asset type.
+          </p>
+        </div>
+
+        {/* Quick-select dropdown */}
+        <div className="flex items-center justify-center gap-3 mb-8">
+          <label className="text-sm font-medium text-gray-600 dark:text-gray-400 whitespace-nowrap">Quick select type:</label>
+          <select
+            defaultValue=""
+            onChange={handleTypeChange}
+            className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer"
+          >
+            <option value="" disabled>Select asset type…</option>
+            {cards.map(c => (
+              <option key={c.id} value={c.id}>{c.title}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          {cards.map(card => (
+            <Link key={card.id} to={card.to} className="block group">
+              <div className="card card-padding bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm group-hover:shadow-xl group-hover:-translate-y-1.5 transition-all duration-300 h-full flex flex-col items-center text-center">
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 group-hover:bg-primary/20 transition-colors duration-300">
+                  {getCardIcon(card.id)}
+                </div>
+                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2 group-hover:text-primary transition-colors">
+                  {card.title}
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed flex-1">
+                  {card.desc}
+                </p>
+                <div className="mt-5 inline-flex items-center gap-1.5 text-sm text-primary font-semibold group-hover:gap-3 transition-all duration-200">
+                  Create {card.title}
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 text-center">{card.title}</h3>
-              <p className="text-gray-600 mt-2">{card.desc}</p>
-              <div className="mt-4 text-sm text-primary font-medium">Create {card.title}</div>
-            </div>
-          </Link>
-        ))}
+            </Link>
+          ))}
+        </div>
       </div>
     </div>
   )

@@ -1,17 +1,19 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { getAllPublishedContent } from '../utils/dataManager'
 import { generateDownloadPDF, downloadResourceFile, redirectToWebinar } from '../utils/pdfGenerator'
 import { getBlobUrl } from '../utils/fileStorage'
 import { ensurePrivacyField } from '../utils/downloadForm'
+import assets from '../assets/assets'
 
 const ResourceDetail = () => {
   const { resourceId } = useParams()
   const navigate = useNavigate()
   const [resource, setResource] = useState(null)
   const [coverImageUrl, setCoverImageUrl] = useState(null)
+  const [logoImageUrl, setLogoImageUrl] = useState(null)
   const [formData, setFormData] = useState({})
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
@@ -60,6 +62,14 @@ const ResourceDetail = () => {
           setCoverImageUrl(url)
         }).catch(err => {
           console.error('Error loading cover image:', err)
+        })
+      }
+
+      if (found.logoFileId) {
+        getBlobUrl(found.logoFileId).then(url => {
+          setLogoImageUrl(url)
+        }).catch(err => {
+          console.error('Error loading logo image:', err)
         })
       }
     } else {
@@ -186,65 +196,66 @@ const ResourceDetail = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 py-12">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <motion.button
-          onClick={() => navigate(-1)}
-          whileHover={{ x: -5 }}
-          className="mb-8 flex items-center gap-2 text-primary hover:text-primary-hover transition"
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          <span>Back</span>
-        </motion.button>
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
+      {/* Full-width top logo bar — no box, just a bottom border */}
+      <div className="w-full border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-6 py-3 flex items-center justify-between">
+        <Link to="/" className="inline-flex items-center">
+          <img src={assets.LeadWisdomLogo} alt="B2BReports" className="h-10 w-auto" />
+        </Link>
+        {logoImageUrl ? (
+          <img src={logoImageUrl} alt="Resource Logo" className="h-10 w-auto object-contain" />
+        ) : null}
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
           {/* Left: Resource Details */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
           >
-            {/* Resource Image/Placeholder */}
-            <div className="mb-8 rounded-3xl overflow-hidden bg-gradient-to-br from-primary/10 to-secondary/10 h-64 md:h-80 lg:h-96 flex items-center justify-center shadow-lg">
-              {coverImageUrl ? (
-                <img 
-                  src={coverImageUrl} 
-                  alt={resource.title} 
-                  className="w-full h-full object-cover object-center"
-                  loading="lazy"
-                />
-              ) : (
-                <div className="text-center text-gray-400">
-                  <svg className="w-24 h-24 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                  </svg>
-                  <p className="text-gray-500">Resource Image</p>
-                </div>
-              )}
-            </div>
+            <div className="space-y-5">
+              {/* Resource Image/Placeholder */}
+              <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 shadow-sm flex items-center justify-center w-full max-w-[360px]">
+                {coverImageUrl ? (
+                  <img
+                    src={coverImageUrl}
+                    alt={resource.title}
+                    className="w-full h-auto max-h-[340px] object-contain"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="text-center text-gray-400">
+                    <svg className="w-20 h-20 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    <p className="text-gray-500 text-sm">Resource Image</p>
+                  </div>
+                )}
+              </div>
 
-            {/* Resource Info */}
-            <div className="space-y-6">
               <div>
-                <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-2">
+                <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-1.5">
                   {resource.type}
                 </p>
-                <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                <h1 className="text-2xl md:text-[2rem] font-bold text-gray-900 dark:text-white leading-tight">
                   {resource.title}
                 </h1>
               </div>
+
+              {/* Resource Info */}
+              <div className="space-y-5">
 
               {resource.description && (
                 <div>
                   <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Description
                   </h3>
-                  <p className="text-base text-gray-600 dark:text-gray-400 leading-relaxed">
-                    {resource.description}
-                  </p>
+                  <div
+                    className="rich-text-content text-base text-gray-600 dark:text-gray-400 leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: resource.description }}
+                  />
                 </div>
               )}
 
@@ -264,9 +275,10 @@ const ResourceDetail = () => {
                   <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Abstract
                   </h3>
-                  <p className="text-base text-gray-600 dark:text-gray-400 leading-relaxed">
-                    {resource.abstract}
-                  </p>
+                  <div
+                    className="rich-text-content text-base text-gray-600 dark:text-gray-400 leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: resource.abstract }}
+                  />
                 </div>
               )}
 
@@ -275,9 +287,10 @@ const ResourceDetail = () => {
                   <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
                     Summary
                   </h3>
-                  <p className="text-base text-gray-600 dark:text-gray-400 leading-relaxed">
-                    {resource.summary}
-                  </p>
+                  <div
+                    className="rich-text-content text-base text-gray-600 dark:text-gray-400 leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: resource.summary }}
+                  />
                 </div>
               )}
 
@@ -293,6 +306,7 @@ const ResourceDetail = () => {
                 </div>
               )}
             </div>
+            </div>
           </motion.div>
 
           {/* Right: Download Form */}
@@ -302,13 +316,13 @@ const ResourceDetail = () => {
             transition={{ duration: 0.6 }}
             className="h-fit sticky top-8"
           >
-            <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-xl p-8 border border-gray-200 dark:border-gray-700">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-5 border border-gray-200 dark:border-gray-700 max-w-[380px]">
               {!submitted ? (
                 <>
-                  <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                    {resource.type === 'webinar' ? 'Join Webinar' : 'Download Resource'}
+                  <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-1.5 leading-tight">
+                    {resource.type === 'webinar' ? 'Join Webinar' : `Download the ${resource.type === 'whitepaper' ? 'white paper' : 'resource'}`}
                   </h2>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">
                     {resource.type === 'webinar' 
                       ? resource.webinarType === 'upcoming' 
                         ? 'Register for this upcoming webinar'
@@ -319,7 +333,7 @@ const ResourceDetail = () => {
                   {resource.type === 'webinar' ? (
                     <button
                       onClick={handleDownload}
-                      className="w-full bg-primary hover:bg-primary-hover text-white font-semibold py-3 px-6 rounded-lg transition flex items-center justify-center gap-2"
+                      className="w-full bg-primary hover:bg-primary-hover text-white text-sm font-semibold py-2 px-4 rounded-md transition flex items-center justify-center gap-2"
                     >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -327,12 +341,12 @@ const ResourceDetail = () => {
                       {resource.webinarType === 'upcoming' ? 'Register Now' : 'Watch Now'}
                     </button>
                   ) : (
-                    <form onSubmit={handleDownload} className="space-y-4">
+                    <form onSubmit={handleDownload} className="space-y-3">
                       {formFields.map(field => (
                         <div key={field.id}>
                           {field.type !== 'checkbox' && field.type !== 'radio' && (
                             <>
-                              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                                 {field.label}{field.required ? ' *' : ''}
                               </label>
                               {field.type === 'textarea' ? (
@@ -341,8 +355,8 @@ const ResourceDetail = () => {
                                   value={formData[field.id] || ''}
                                   onChange={handleInputChange}
                                   placeholder={field.placeholder || ''}
-                                  rows={4}
-                                  className={`w-full px-4 py-3 rounded-lg border-2 transition ${
+                                  rows={3}
+                                  className={`w-full px-3 py-2 text-sm rounded-md border transition ${
                                     errors[field.id]
                                       ? 'border-red-500 bg-red-50 dark:bg-red-900/10'
                                       : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-700'
@@ -355,7 +369,7 @@ const ResourceDetail = () => {
                                   value={formData[field.id] || ''}
                                   onChange={handleInputChange}
                                   placeholder={field.placeholder || ''}
-                                  className={`w-full px-4 py-3 rounded-lg border-2 transition ${
+                                  className={`w-full px-3 py-2 text-sm rounded-md border transition ${
                                     errors[field.id]
                                       ? 'border-red-500 bg-red-50 dark:bg-red-900/10'
                                       : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-700'
@@ -367,12 +381,12 @@ const ResourceDetail = () => {
 
                           {field.type === 'radio' && (
                             <div>
-                              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                                 {field.label}{field.required ? ' *' : ''}
                               </label>
-                              <div className="space-y-2">
+                              <div className="space-y-1.5">
                                 {(field.options || []).map(option => (
-                                  <label key={option} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                                  <label key={option} className="flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
                                     <input
                                       type="radio"
                                       name={field.id}
@@ -389,7 +403,7 @@ const ResourceDetail = () => {
                           )}
 
                           {field.type === 'checkbox' && (
-                            <label className="flex items-start gap-3 text-sm text-gray-700 dark:text-gray-300">
+                            <label className="flex items-start gap-2 text-xs text-gray-700 dark:text-gray-300">
                               <input
                                 type="checkbox"
                                 name={field.id}
@@ -419,7 +433,7 @@ const ResourceDetail = () => {
 
                       <button
                         type="submit"
-                        className="w-full bg-primary hover:bg-primary-hover text-white font-semibold py-3 px-6 rounded-lg transition mt-6 flex items-center justify-center gap-2"
+                        className="w-full bg-primary hover:bg-primary-hover text-white text-sm font-semibold py-2 px-4 rounded-md transition mt-4 flex items-center justify-center gap-2"
                       >
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -468,6 +482,21 @@ const ResourceDetail = () => {
             </div>
           </motion.div>
         </div>
+
+        {resource.footerContent && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="mt-10 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6"
+          >
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Footer Content</h3>
+            <div
+              className="rich-text-content text-base text-gray-700 dark:text-gray-300 leading-relaxed"
+              dangerouslySetInnerHTML={{ __html: resource.footerContent }}
+            />
+          </motion.div>
+        )}
       </div>
     </div>
   )

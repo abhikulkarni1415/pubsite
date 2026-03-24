@@ -6,27 +6,31 @@ const Statistics = () => {
     {
       id: 1,
       number: "79+",
-      label: "HAPPY CLIENTS"
+      label: "Happy Clients",
+      icon: "😊"
     },
     {
       id: 2,
       number: "521+",
-      label: "PROJECTS"
+      label: "Projects Delivered",
+      icon: "🚀"
     },
     {
       id: 3,
       number: "1463+",
-      label: "HOURS OF SUPPORT"
+      label: "Hours of Support",
+      icon: "🕐"
     },
     {
       id: 4,
       number: "100+",
-      label: "EFFICIENT TEAM MEMBERS"
+      label: "Team Members",
+      icon: "👥"
     }
   ];
 
   return (
-    <div id='statistics' className='flex flex-col items-center gap-12 py-20 px-4 sm:px-12 lg:px-24 xl:px-40 w-full overflow-hidden text-gray-700 dark:text-white bg-white dark:bg-[#2B2340] transition-colors'>
+    <div id='statistics' className='section-padding container-custom w-full overflow-hidden text-gray-700 dark:text-white bg-white dark:bg-gray-900 transition-colors'>
       <div className='flex flex-col lg:flex-row items-center justify-between gap-12 w-full'>
         {/* Left Side - Heading */}
         <motion.div
@@ -36,14 +40,20 @@ const Statistics = () => {
           viewport={{ once: true }}
           className='flex-1 text-center lg:text-left'
         >
-          <h1 className='text-3xl sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl font-medium leading-tight'>
-            We Deliver <span className='bg-gradient-to-r from-[#D4A5C2] to-[#B8A9D9] bg-clip-text text-transparent'>Increase Profitability</span><br />
-            <span className='bg-gradient-to-r from-[#D4A5C2] to-[#B8A9D9] bg-clip-text text-transparent'>And Cost</span> Optimization.
-          </h1>
+          <span className="section-badge">Our Impact</span>
+          <h2 className='text-3xl sm:text-4xl md:text-5xl font-bold leading-tight text-gray-900 dark:text-white'>
+            We Deliver{' '}
+            <span className='gradient-text'>Increased Profitability</span>
+            <br />
+            And Cost Optimization.
+          </h2>
+          <p className="mt-4 text-gray-600 dark:text-gray-400 text-lg max-w-md lg:max-w-none">
+            Proven results backed by data and trusted by enterprises worldwide.
+          </p>
         </motion.div>
 
         {/* Right Side - Stats Grid */}
-        <div className='flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-6'>
+        <div className='flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-5'>
           {stats.map((stat, index) => (
             <motion.div
               key={stat.id}
@@ -51,25 +61,22 @@ const Statistics = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }}
               viewport={{ once: true }}
-              whileHover={{ scale: 1.08 }}
-              className='relative bg-gradient-to-br from-[#B8A9D9] to-[#D4A5C2] rounded-2xl p-8 sm:p-10 text-white overflow-hidden group hover:shadow-2xl transition-all duration-300 cursor-pointer'
+              className='stat-card group'
             >
-              {/* Animated dots background */}
-              <div className='absolute inset-0 opacity-20'>
-                <div className='absolute top-4 left-4 w-1.5 h-1.5 rounded-full bg-white'></div>
-                <div className='absolute top-8 right-6 w-1 h-1 rounded-full bg-white'></div>
-                <div className='absolute bottom-8 left-8 w-1 h-1 rounded-full bg-white'></div>
-                <div className='absolute bottom-4 right-4 w-1.5 h-1.5 rounded-full bg-white'></div>
-                <div className='absolute top-1/2 left-1/3 w-1 h-1 rounded-full bg-white'></div>
-                <div className='absolute top-1/4 right-1/4 w-1 h-1 rounded-full bg-white'></div>
-                <div className='absolute bottom-1/3 right-1/3 w-1 h-1 rounded-full bg-white'></div>
+              {/* Subtle pattern */}
+              <div className='absolute inset-0 opacity-10 pointer-events-none'>
+                <div className='absolute top-3 right-3 w-16 h-16 rounded-full border-2 border-white'></div>
+                <div className='absolute bottom-3 left-3 w-10 h-10 rounded-full border border-white'></div>
+                <div className='absolute top-1/2 right-6 w-2 h-2 rounded-full bg-white'></div>
+                <div className='absolute bottom-6 right-12 w-1.5 h-1.5 rounded-full bg-white'></div>
               </div>
 
-              <div className='relative z-10'>
-                <p className='text-4xl sm:text-5xl font-bold mb-3'>
+              <div className='relative z-10 flex flex-col gap-1'>
+                <span className="text-2xl mb-1">{stat.icon}</span>
+                <p className='text-4xl sm:text-5xl font-bold tracking-tight'>
                   {stat.number}
                 </p>
-                <p className='text-sm sm:text-base font-medium opacity-90 tracking-wider'>
+                <p className='text-sm sm:text-base font-medium opacity-85 tracking-wide'>
                   {stat.label}
                 </p>
               </div>

@@ -3,8 +3,9 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import assets from "../assets/assets";
 import { motion } from "framer-motion";
 import { useAuth } from '../context/AuthContext';
+import ThemeToggleBtn from './ThemeToggleBtn';
 
-const Navbar = ({ onContactClick }) => {
+const Navbar = ({ onContactClick, theme, setTheme }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [assetOpen, setAssetOpen] = useState(false);
   const [isHero, setIsHero] = useState(false);
@@ -57,12 +58,12 @@ const Navbar = ({ onContactClick }) => {
     };
   }, [isHero]);
 
-  const navTextClass = isHero ? "text-slate-200" : "text-gray-700 dark:text-white";
+  const navTextClass = isHero ? "text-slate-200" : "text-gray-700 dark:text-gray-100";
   const navHoverClass = isHero ? "hover:text-white" : "hover:text-primary";
-  const navActiveClass = isHero ? "text-blue-300" : "text-primary";
+  const navActiveClass = isHero ? "text-blue-300 nav-active-dot" : "text-primary nav-active-dot";
   const authButtonClass = isHero
-    ? "px-4 py-2 rounded-full font-semibold bg-primary/90 text-white hover:bg-primary transition shadow-lg shadow-black/20 border border-white/10"
-    : "btn btn-primary btn-md";
+    ? "px-4 py-2 rounded-full text-sm font-semibold bg-primary/90 text-white hover:bg-primary transition shadow-lg shadow-black/20 border border-white/10"
+    : "btn btn-primary btn-sm";
 
   return (
     <motion.div
@@ -78,8 +79,8 @@ const Navbar = ({ onContactClick }) => {
       <div className="container-custom">
         <div className="flex justify-between items-center h-18">
           {/* Logo */}
-          <Link to="/" className="flex items-center">
-            <img src={assets.LeadWisdomLogo} alt="LeadWisdom Solutions" className="h-10" />
+          <Link to="/" className="flex items-center flex-shrink-0">
+            <img src={assets.LeadWisdomLogo} alt="B2BReports" className="h-10" />
           </Link>
 
       {/* Mobile Overlay */}
@@ -98,16 +99,16 @@ const Navbar = ({ onContactClick }) => {
   bg-white dark:bg-gray-900 shadow-2xl`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <img src={assets.LeadWisdomLogo} alt="logo" className="w-28" />
+        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700/60">
+          <img src={assets.LeadWisdomLogo} alt="B2BReports" className="w-28" />
           <button
             onClick={() => setSidebarOpen(false)}
-            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             aria-label="Close menu"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5 text-gray-900 dark:text-white"
+              className="h-5 w-5 text-gray-700 dark:text-gray-200"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -123,81 +124,80 @@ const Navbar = ({ onContactClick }) => {
         </div>
 
         {/* Menu Items */}
-        <div className="mt-8 ml-2 flex flex-col gap-6 px-6 text-gray-800 dark:text-gray-100 text-base font-medium">
-          <NavLink
-            onClick={() => setSidebarOpen(false)}
-            to="/"
-            className={({ isActive }) =>
-              `hover:text-primary ${isActive ? "text-primary" : ""}`
-            }
-            end
-          >
-            Home
-          </NavLink>
-          <NavLink
-            onClick={() => setSidebarOpen(false)}
-            to="/explore"
-            className={({ isActive }) =>
-              `hover:text-primary ${isActive ? "text-primary" : ""}`
-            }
-          >
-            Resources
-          </NavLink>
+        <div className="mt-6 flex flex-col gap-1 px-4 text-base font-medium overflow-y-auto flex-1 pb-6">
+          {[
+            { to: "/", label: "Home", end: true },
+            { to: "/explore", label: "Resources" },
+          ].map(({ to, label, end }) => (
+            <NavLink
+              key={to}
+              onClick={() => setSidebarOpen(false)}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  isActive
+                    ? "text-primary bg-primary/8 font-semibold"
+                    : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+                }`
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+
           {isAuth && (
             <NavLink
               onClick={() => setSidebarOpen(false)}
               to="/add-blog"
               className={({ isActive }) =>
-                `hover:text-primary ${isActive ? "text-primary" : ""}`
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  isActive
+                    ? "text-primary bg-primary/8 font-semibold"
+                    : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+                }`
               }
             >
               Add Resources
             </NavLink>
           )}
 
-          {/* Asset Type links for mobile drawer */}
-          <div className="flex flex-col ml-1 mt-2">
-            <div className="text-sm font-medium mb-1">Asset Type</div>
-            <NavLink
-              onClick={() => setSidebarOpen(false)}
-              to="/assets/white-paper"
-              className={({ isActive }) =>
-                `hover:text-primary ${isActive ? "text-primary" : ""}`
-              }
-            >
-              White Paper
-            </NavLink>
-            <NavLink
-              onClick={() => setSidebarOpen(false)}
-              to="/assets/webinar"
-              className={({ isActive }) =>
-                `hover:text-primary ${isActive ? "text-primary" : ""}`
-              }
-            >
-              Webinar
-            </NavLink>
-            <NavLink
-              onClick={() => setSidebarOpen(false)}
-              to="/assets/report"
-              className={({ isActive }) =>
-                `hover:text-primary ${isActive ? "text-primary" : ""}`
-              }
-            >
-              Report
-            </NavLink>
-            <NavLink
-              onClick={() => setSidebarOpen(false)}
-              to="/assets/ebook"
-              className={({ isActive }) =>
-                `hover:text-primary ${isActive ? "text-primary" : ""}`
-              }
-            >
-              EBook
-            </NavLink>
+          {/* Asset Type section */}
+          <div className="mt-4 mb-1">
+            <p className="px-3 text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">
+              Asset Type
+            </p>
+            {[
+              { to: "/assets/white-paper", label: "White Paper" },
+              { to: "/assets/webinar", label: "Webinar" },
+              { to: "/assets/report", label: "Report" },
+              { to: "/assets/ebook", label: "EBook" },
+            ].map(({ to, label }) => (
+              <NavLink
+                key={to}
+                onClick={() => setSidebarOpen(false)}
+                to={to}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+                    isActive
+                      ? "text-primary bg-primary/8 font-semibold"
+                      : "text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+                  }`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
           </div>
 
-          {/* CTA */}
-          <div className="mt-10 flex flex-col gap-3">
+          {/* Theme & CTA bottom area */}
+          <div className="mt-auto pt-6 border-t border-gray-200 dark:border-gray-700/60 flex flex-col gap-3">
+            <div className="flex items-center justify-between px-3">
+              <span className="text-sm text-gray-600 dark:text-gray-400">Appearance</span>
+              {theme && setTheme && (
+                <ThemeToggleBtn theme={theme} setTheme={setTheme} />
+              )}
+            </div>
             {isAuth ? (
               <button
                 onClick={handleLogout}
@@ -219,9 +219,9 @@ const Navbar = ({ onContactClick }) => {
       </div>
 
       {/* Right Side Controls */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
         {/* Navigation Links (Hidden on Mobile) */}
-        <div className={`hidden lg:flex items-center gap-8 text-sm font-medium ${navTextClass}`}>
+        <nav className={`hidden lg:flex items-center gap-7 text-sm font-medium ${navTextClass}`}>
           <NavLink
             to="/"
             className={({ isActive }) =>
@@ -266,15 +266,21 @@ const Navbar = ({ onContactClick }) => {
               }, 150);
             }}
           >
-            <button className={`flex items-center gap-1 transition-colors ${navHoverClass}`}>
+            <button className={`flex items-center gap-1.5 transition-colors focus-ring ${navHoverClass}`}>
               Asset Type
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${assetOpen ? "rotate-180" : ""}`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
             </button>
 
             <div
-              className={`${assetOpen ? 'block' : 'hidden'} absolute right-0 mt-2 w-44 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50`}
+              className={`${assetOpen ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-1 pointer-events-none"} absolute right-0 mt-3 w-44 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200/80 dark:border-gray-700/60 z-50 transition-all duration-150 overflow-hidden`}
               onMouseEnter={() => {
                 if (leaveTimerRef.current) {
                   clearTimeout(leaveTimerRef.current);
@@ -289,60 +295,40 @@ const Navbar = ({ onContactClick }) => {
                 }, 150);
               }}
             >
-              <NavLink
-                to="/assets/white-paper"
-                className={({ isActive }) =>
-                  `block px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 first:rounded-t-lg ${
-                    isActive
-                      ? "text-primary bg-primary/10"
-                      : "text-gray-700 dark:text-gray-100"
-                  }`
-                }
-              >
-                White Paper
-              </NavLink>
-              <NavLink
-                to="/assets/webinar"
-                className={({ isActive }) =>
-                  `block px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 ${
-                    isActive
-                      ? "text-primary bg-primary/10"
-                      : "text-gray-700 dark:text-gray-100"
-                  }`
-                }
-              >
-                Webinar
-              </NavLink>
-              <NavLink
-                to="/assets/report"
-                className={({ isActive }) =>
-                  `block px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 ${
-                    isActive
-                      ? "text-primary bg-primary/10"
-                      : "text-gray-700 dark:text-gray-100"
-                  }`
-                }
-              >
-                Report
-              </NavLink>
-              <NavLink
-                to="/assets/ebook"
-                className={({ isActive }) =>
-                  `block px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 last:rounded-b-lg ${
-                    isActive
-                      ? "text-primary bg-primary/10"
-                      : "text-gray-700 dark:text-gray-100"
-                  }`
-                }
-              >
-                EBook
-              </NavLink>
+              {[
+                { to: "/assets/white-paper", label: "White Paper" },
+                { to: "/assets/webinar", label: "Webinar" },
+                { to: "/assets/report", label: "Report" },
+                { to: "/assets/ebook", label: "EBook" },
+              ].map(({ to, label }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  onClick={() => setAssetOpen(false)}
+                  className={({ isActive }) =>
+                    `block px-4 py-2.5 text-sm transition-colors ${
+                      isActive
+                        ? "text-primary bg-primary/8 font-semibold"
+                        : "text-gray-700 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700/60"
+                    }`
+                  }
+                >
+                  {label}
+                </NavLink>
+              ))}
             </div>
           </div>
+        </nav>
+
+        {/* Theme Toggle (Hidden on Mobile) */}
+        <div className="hidden lg:flex items-center">
+          {theme && setTheme && (
+            <ThemeToggleBtn theme={theme} setTheme={setTheme} />
+          )}
         </div>
 
         {/* Auth Buttons (Hidden on Mobile) */}
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex items-center">
           {isAuth ? (
             <button
               onClick={handleLogout}
@@ -359,6 +345,7 @@ const Navbar = ({ onContactClick }) => {
             </Link>
           )}
         </div>
+
       </div>
         </div>
       </div>

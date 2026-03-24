@@ -119,7 +119,7 @@ const ExploreAll = () => {
                 variants={cardVariants}
                 card={card}
                 imageSrc={cardImages[card.id] || card.image || cardData[0]?.image}
-                onClick={() => navigate(`/resource/${card.id}`)}
+                onClick={() => window.open(`/resource/${card.id}`, '_blank', 'noopener,noreferrer')}
               />
             ))}
           </motion.div>

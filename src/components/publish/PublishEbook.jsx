@@ -3,18 +3,24 @@ import { useNavigate } from 'react-router-dom'
 import { addEbook } from '../../utils/dataManager'
 import { saveFile } from '../../utils/fileStorage'
 import { ensurePrivacyField, isPrivacyField } from '../../utils/downloadForm'
+import RichTextEditor from '../RichTextEditor'
 import toast from 'react-hot-toast'
+
+const stripHtml = (html) => (html || '').replace(/<[^>]*>/g, '').trim()
 
 const PublishEbook = () => {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [authors, setAuthors] = useState('')
+  const [publishDate, setPublishDate] = useState('')
   const [coverFile, setCoverFile] = useState(null)
+  const [logoFile, setLogoFile] = useState(null)
   const [ebookFile, setEbookFile] = useState(null)
   const [formFields, setFormFields] = useState(() => ensurePrivacyField([]))
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState('')
+  const [formKey, setFormKey] = useState(0)
   const navigate = useNavigate()
 
   const addField = () => {
@@ -80,6 +86,17 @@ const PublishEbook = () => {
     setCoverFile(f)
   }
 
+  const handleLogoChange = (e) => {
+    const f = e.target.files && e.target.files[0]
+    if (f && !f.type.startsWith('image/')) {
+      setErrors(prev => ({ ...prev, logo: 'Please upload a valid image file.' }))
+      setLogoFile(null)
+      return
+    }
+    setErrors(prev => ({ ...prev, logo: null }))
+    setLogoFile(f)
+  }
+
   const handleEbookChange = (e) => {
     const f = e.target.files && e.target.files[0]
     if (f && f.type !== 'application/pdf' && !f.type.startsWith('application/epub+zip')) {
@@ -94,8 +111,9 @@ const PublishEbook = () => {
   const validate = () => {
     const e = {}
     if (!title.trim()) e.title = 'Title is required.'
-    if (!description.trim() || description.trim().length < 20) e.description = 'Description should be at least 20 characters.'
+    if (!stripHtml(description) || stripHtml(description).length < 20) e.description = 'Description should be at least 20 characters.'
     if (!authors.trim()) e.authors = 'Provide at least one author.'
+    if (!publishDate) e.publishDate = 'Select a publish date.'
     if (!coverFile) e.cover = 'Upload a cover image.'
     if (!ebookFile) e.ebook = 'Upload the eBook file (PDF or EPUB).'
     return e
@@ -113,6 +131,7 @@ const PublishEbook = () => {
       // Generate unique file IDs
       const ebookFileId = `ebook_${Date.now()}_ebook`;
       const coverFileId = `ebook_${Date.now()}_cover`;
+      const logoFileId = `ebook_${Date.now()}_logo`;
 
       // Save files to IndexedDB
       if (ebookFile) {
@@ -121,13 +140,19 @@ const PublishEbook = () => {
       if (coverFile) {
         await saveFile(coverFileId, coverFile);
       }
+      if (logoFile) {
+        await saveFile(logoFileId, logoFile);
+      }
 
       const payload = {
         title,
         description,
         authors: authors.split(',').map(a => a.trim()).filter(Boolean),
+        publishDate,
         coverName: coverFile ? coverFile.name : null,
         coverFileId: coverFile ? coverFileId : null,
+        logoName: logoFile ? logoFile.name : null,
+        logoFileId: logoFile ? logoFileId : null,
         ebookName: ebookFile ? ebookFile.name : null,
         ebookFileName: ebookFile ? ebookFile.name : null,
         ebookFileId: ebookFile ? ebookFileId : null,
@@ -144,8 +169,11 @@ const PublishEbook = () => {
         setTitle('')
         setDescription('')
         setAuthors('')
+        setPublishDate('')
         setCoverFile(null)
+        setLogoFile(null)
         setEbookFile(null)
+        setFormKey(k => k + 1)
         setSubmitting(false)
         // Redirect after 2 seconds
         setTimeout(() => navigate('/explore'), 2000)
@@ -174,20 +202,33 @@ const PublishEbook = () => {
 
         <div>
           <label className="block text-sm font-medium text-gray-700">Title *</label>
-          <input value={title} onChange={e => setTitle(e.target.value)} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="EBook title" />
+          <input value={title} onChange={e => setTitle(e.target.value)} dir="auto" className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="EBook title" />
           {errors.title && <div className="text-red-600 text-sm mt-1">{errors.title}</div>}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700">Short Description *</label>
-          <textarea value={description} onChange={e => setDescription(e.target.value)} rows={4} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Short description for listings"></textarea>
+          <div className="mt-2">
+            <RichTextEditor key={formKey} onChange={setDescription} placeholder="Short description for listings" hasError={!!errors.description} />
+          </div>
           {errors.description && <div className="text-red-600 text-sm mt-1">{errors.description}</div>}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700">Authors *</label>
-          <input value={authors} onChange={e => setAuthors(e.target.value)} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Comma-separated authors" />
+          <input value={authors} onChange={e => setAuthors(e.target.value)} dir="auto" className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Comma-separated authors" />
           {errors.authors && <div className="text-red-600 text-sm mt-1">{errors.authors}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Publish Date *</label>
+          <input
+            type="date"
+            value={publishDate}
+            onChange={e => setPublishDate(e.target.value)}
+            className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          {errors.publishDate && <div className="text-red-600 text-sm mt-1">{errors.publishDate}</div>}
         </div>
 
         <div>
@@ -200,6 +241,20 @@ const PublishEbook = () => {
             <div className="text-sm text-gray-600">{coverFile ? `${coverFile.name} • ${Math.round(coverFile.size/1024)} KB` : 'No image chosen'}</div>
           </div>
           {errors.cover && <div className="text-red-600 text-sm mt-1">{errors.cover}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Logo Image</label>
+          <div className="mt-2 flex items-center gap-4">
+            <label className="cursor-pointer inline-flex items-center px-4 py-2 bg-gray-100 border border-gray-200 rounded-md hover:bg-gray-50">
+              <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
+              <span className="text-sm text-gray-700">Select Logo</span>
+            </label>
+            <div className="text-sm text-gray-600">
+              {logoFile ? `${logoFile.name} • ${Math.round(logoFile.size/1024)} KB` : 'No logo chosen'}
+            </div>
+          </div>
+          {errors.logo && <div className="text-red-600 text-sm mt-1">{errors.logo}</div>}
         </div>
 
         <div>

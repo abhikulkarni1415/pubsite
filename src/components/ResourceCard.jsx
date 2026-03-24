@@ -1,10 +1,12 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { formatTimeAgo, getResourceTypeIcon, getResourceTypeLabel } from '../utils/timeFormatter'
+import { getResourceTypeIcon, getResourceTypeLabel } from '../utils/timeFormatter'
 import work_fitness_app from '../assets/work_fitness_app.png'
 
 const ResourceCard = ({ card, imageSrc, onClick, variants }) => {
   const normalizeText = (value = '') => value.replace(/\s+/g, ' ').trim()
+
+  const stripHtml = (html = '') => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
 
   const formatTitle = (value = '') => {
     const normalized = normalizeText(value)
@@ -29,7 +31,7 @@ const ResourceCard = ({ card, imageSrc, onClick, variants }) => {
     return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`
   }
 
-  const contentText = formatDescription(card?.description || card?.summary || card?.abstract || '')
+  const contentText = formatDescription(stripHtml(card?.description || card?.summary || card?.abstract || ''))
   const displayTitle = formatTitle(card?.title || '')
   const resolvedImage = imageSrc || card?.image || work_fitness_app
 
@@ -60,37 +62,36 @@ const ResourceCard = ({ card, imageSrc, onClick, variants }) => {
       whileHover={{ y: -8, scale: 1.01, transition: { duration: 0.25, ease: 'easeOut' } }}
       whileTap={{ scale: 0.99 }}
       onClick={onClick}
-      className="group relative w-full h-full p-0 gap-0 flex flex-col items-stretch justify-start text-left rounded-3xl overflow-hidden bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 shadow-sm hover:shadow-xl transition-all duration-300"
+      className="group relative w-full h-full p-4 md:p-5 gap-0 flex flex-col items-stretch justify-start text-left rounded-3xl bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 shadow-sm hover:shadow-xl transition-all duration-300"
     >
-      <div className="relative h-52 w-full overflow-hidden shrink-0">
+      <div className="relative h-56 w-full overflow-hidden shrink-0 rounded-2xl border border-gray-200/80 dark:border-gray-700 bg-gray-100/70 dark:bg-gray-900/40 p-4">
         <img
           src={resolvedImage}
           alt={card?.title || 'Resource'}
-          className="block h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+          className="block h-full w-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
 
-        <div className="absolute left-4 top-4 inline-flex items-center gap-1 rounded-full bg-black/45 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+        <div className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-gray-800/55 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
           <span>{getResourceTypeIcon(card?.type)}</span>
           <span>{getResourceTypeLabel(card?.type)}</span>
         </div>
 
-        <div className="absolute right-4 top-4 rounded-full bg-white/90 dark:bg-gray-900/85 px-2.5 py-1 text-[11px] font-medium text-gray-700 dark:text-gray-200">
-          {formatTimeAgo(card?.createdAt)}
+        <div className="absolute left-1/2 -bottom-4 -translate-x-1/2 h-10 w-10 rounded-md bg-primary text-white flex items-center justify-center shadow-md border-2 border-white dark:border-gray-800">
+          <span className="text-base leading-none">{getResourceTypeIcon(card?.type)}</span>
         </div>
       </div>
 
-      <div className="w-full p-5">
+      <div className="w-full pt-8">
         <h3
-          className="min-h-[3.5rem] text-xl md:text-2xl font-bold text-gray-900 dark:text-white leading-tight mb-3 break-words capitalize group-hover:text-primary transition-colors duration-300"
+          className="min-h-[3.5rem] text-[1.2rem] md:text-[1.32rem] font-semibold text-gray-900 dark:text-white leading-snug break-words group-hover:text-primary transition-colors duration-300 mb-3"
           style={titleClampStyle}
         >
           {displayTitle}
         </h3>
 
         <p
-          className="min-h-[4.75rem] max-w-[96%] text-base md:text-[1.02rem] text-gray-600 dark:text-gray-300 leading-7 break-words whitespace-normal"
+          className="min-h-[4.75rem] text-base md:text-[1.02rem] text-gray-600 dark:text-gray-300 leading-7 break-words whitespace-normal"
           style={descriptionClampStyle}
         >
           {contentText}

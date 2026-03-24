@@ -3,18 +3,24 @@ import { useNavigate } from 'react-router-dom'
 import { addReport } from '../../utils/dataManager'
 import { saveFile } from '../../utils/fileStorage'
 import { ensurePrivacyField, isPrivacyField } from '../../utils/downloadForm'
+import RichTextEditor from '../RichTextEditor'
 import toast from 'react-hot-toast'
+
+const stripHtml = (html) => (html || '').replace(/<[^>]*>/g, '').trim()
 
 const PublishReport = () => {
   const [title, setTitle] = useState('')
   const [summary, setSummary] = useState('')
   const [authors, setAuthors] = useState('')
+  const [publishDate, setPublishDate] = useState('')
   const [coverImage, setCoverImage] = useState(null)
+  const [logoImage, setLogoImage] = useState(null)
   const [pdfFile, setPdfFile] = useState(null)
   const [formFields, setFormFields] = useState(() => ensurePrivacyField([]))
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState('')
+  const [formKey, setFormKey] = useState(0)
   const navigate = useNavigate()
 
   const addField = () => {
@@ -91,11 +97,23 @@ const PublishReport = () => {
     setCoverImage(f)
   }
 
+  const handleLogoChange = (e) => {
+    const f = e.target.files && e.target.files[0]
+    if (f && !f.type.startsWith('image/')) {
+      setErrors(prev => ({ ...prev, logo: 'Please upload a valid image file.' }))
+      setLogoImage(null)
+      return
+    }
+    setErrors(prev => ({ ...prev, logo: null }))
+    setLogoImage(f)
+  }
+
   const validate = () => {
     const e = {}
     if (!title.trim()) e.title = 'Title is required.'
-    if (!summary.trim() || summary.trim().length < 30) e.summary = 'Summary should be at least 30 characters.'
+    if (!stripHtml(summary) || stripHtml(summary).length < 30) e.summary = 'Summary should be at least 30 characters.'
     if (!authors.trim()) e.authors = 'Provide at least one author.'
+    if (!publishDate) e.publishDate = 'Select a publish date.'
     if (!coverImage) e.image = 'Upload a cover image.'
     if (!pdfFile) e.pdf = 'Upload the report PDF.'
     return e
@@ -113,6 +131,7 @@ const PublishReport = () => {
       // Generate unique file IDs
       const pdfFileId = `report_${Date.now()}_pdf`;
       const coverFileId = `report_${Date.now()}_cover`;
+      const logoFileId = `report_${Date.now()}_logo`;
 
       // Save files to IndexedDB
       if (pdfFile) {
@@ -121,13 +140,19 @@ const PublishReport = () => {
       if (coverImage) {
         await saveFile(coverFileId, coverImage);
       }
+      if (logoImage) {
+        await saveFile(logoFileId, logoImage);
+      }
 
       const payload = {
         title,
         summary,
         authors: authors.split(',').map(a => a.trim()).filter(Boolean),
+        publishDate,
         coverImageName: coverImage ? coverImage.name : null,
         coverFileId: coverImage ? coverFileId : null,
+        logoName: logoImage ? logoImage.name : null,
+        logoFileId: logoImage ? logoFileId : null,
         fileName: pdfFile ? pdfFile.name : null,
         pdfFileName: pdfFile ? pdfFile.name : null,
         pdfFileId: pdfFile ? pdfFileId : null,
@@ -144,8 +169,11 @@ const PublishReport = () => {
         setTitle('')
         setSummary('')
         setAuthors('')
+        setPublishDate('')
         setCoverImage(null)
+        setLogoImage(null)
         setPdfFile(null)
+        setFormKey(k => k + 1)
         setSubmitting(false)
         // Redirect after 2 seconds
         setTimeout(() => navigate('/explore'), 2000)
@@ -174,20 +202,33 @@ const PublishReport = () => {
 
         <div>
           <label className="block text-sm font-medium text-gray-700">Title *</label>
-          <input value={title} onChange={e => setTitle(e.target.value)} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Report title" />
+          <input value={title} onChange={e => setTitle(e.target.value)} dir="auto" className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Report title" />
           {errors.title && <div className="text-red-600 text-sm mt-1">{errors.title}</div>}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700">Executive Summary *</label>
-          <textarea value={summary} onChange={e => setSummary(e.target.value)} rows={4} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Brief summary and key findings"></textarea>
+          <div className="mt-2">
+            <RichTextEditor key={formKey} onChange={setSummary} placeholder="Brief summary and key findings" hasError={!!errors.summary} />
+          </div>
           {errors.summary && <div className="text-red-600 text-sm mt-1">{errors.summary}</div>}
         </div>
 
         <div>
           <label className="block text-sm font-medium text-gray-700">Authors *</label>
-          <input value={authors} onChange={e => setAuthors(e.target.value)} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Comma-separated authors" />
+          <input value={authors} onChange={e => setAuthors(e.target.value)} dir="auto" className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Comma-separated authors" />
           {errors.authors && <div className="text-red-600 text-sm mt-1">{errors.authors}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Publish Date *</label>
+          <input
+            type="date"
+            value={publishDate}
+            onChange={e => setPublishDate(e.target.value)}
+            className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          {errors.publishDate && <div className="text-red-600 text-sm mt-1">{errors.publishDate}</div>}
         </div>
 
         <div>
@@ -202,6 +243,20 @@ const PublishReport = () => {
             </div>
           </div>
           {errors.image && <div className="text-red-600 text-sm mt-1">{errors.image}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Logo Image</label>
+          <div className="mt-2 flex items-center gap-4">
+            <label className="cursor-pointer inline-flex items-center px-4 py-2 bg-gray-100 border border-gray-200 rounded-md hover:bg-gray-50">
+              <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
+              <span className="text-sm text-gray-700">Select Logo</span>
+            </label>
+            <div className="text-sm text-gray-600">
+              {logoImage ? `${logoImage.name} • ${Math.round(logoImage.size/1024)} KB` : 'No logo chosen'}
+            </div>
+          </div>
+          {errors.logo && <div className="text-red-600 text-sm mt-1">{errors.logo}</div>}
         </div>
 
         <div>
