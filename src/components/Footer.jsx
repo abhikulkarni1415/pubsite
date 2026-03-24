@@ -130,24 +130,25 @@ const Footer = ({ theme, onContactClick }) => {
                 </p>
               </div>
             </div>
-          </motion.div>
-        </div>
 
-        <div className="rounded-lg bg-gradient-to-r from-blue-900 to-blue-800 p-4 sm:p-6 mb-6">
-          <h4 className="text-lg font-bold text-white mb-4">Our Newsletter</h4>
-          <form className="flex flex-col sm:flex-row overflow-hidden rounded-md bg-white">
-            <input
-              type="email"
-              placeholder="Enter email here.."
-              className="flex-1 px-4 py-3 text-gray-700 outline-none"
-            />
-            <button
-              type="button"
-              className="px-6 py-3 bg-primary text-white font-semibold hover:bg-primary-hover transition-colors"
-            >
-              Subscribe
-            </button>
-          </form>
+            {/* Newsletter — inline, no box */}
+            <div className="mt-6">
+              <h4 className="text-sm font-bold text-gray-900 dark:text-white mb-2">Our Newsletter</h4>
+              <form className="flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600">
+                <input
+                  type="email"
+                  placeholder="Enter email here.."
+                  className="flex-1 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 outline-none min-w-0"
+                />
+                <button
+                  type="button"
+                  className="px-4 py-2 bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap"
+                >
+                  Subscribe
+                </button>
+              </form>
+            </div>
+          </motion.div>
         </div>
 
         <hr className="border-gray-300 dark:border-gray-600" />
