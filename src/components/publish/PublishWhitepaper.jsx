@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addWhitepaper } from '../../utils/dataManager'
-import { saveFile } from '../../utils/fileStorage'
+import { uploadFile } from '../../utils/fileStorage'
 import { ensurePrivacyField, isPrivacyField } from '../../utils/downloadForm'
 import RichTextEditor from '../RichTextEditor'
 import toast from 'react-hot-toast'
@@ -130,20 +130,22 @@ const PublishWhitepaper = () => {
     setSubmitting(true)
 
     try {
-      // Generate unique file IDs
-      const pdfFileId = `whitepaper_${Date.now()}_pdf`;
-      const coverFileId = `whitepaper_${Date.now()}_cover`;
-      const logoFileId = `whitepaper_${Date.now()}_logo`;
+      // Upload files to Supabase Storage
+      let coverImageUrl = null, coverImagePath = null
+      let logoUrl = null, logoPath = null
+      let pdfUrl = null, pdfPath = null
 
-      // Save files to IndexedDB
-      if (pdfFile) {
-        await saveFile(pdfFileId, pdfFile);
-      }
       if (coverImage) {
-        await saveFile(coverFileId, coverImage);
+        const r = await uploadFile(coverImage, 'whitepaper/covers')
+        coverImageUrl = r.url; coverImagePath = r.path
       }
       if (logoImage) {
-        await saveFile(logoFileId, logoImage);
+        const r = await uploadFile(logoImage, 'whitepaper/logos')
+        logoUrl = r.url; logoPath = r.path
+      }
+      if (pdfFile) {
+        const r = await uploadFile(pdfFile, 'whitepaper/pdfs')
+        pdfUrl = r.url; pdfPath = r.path
       }
 
       const payload = {
@@ -152,19 +154,19 @@ const PublishWhitepaper = () => {
         footerContent,
         authors: authors.split(',').map(a => a.trim()).filter(Boolean),
         publishDate,
-        coverImageName: coverImage ? coverImage.name : null,
-        coverFileId: coverImage ? coverFileId : null,
-        logoName: logoImage ? logoImage.name : null,
-        logoFileId: logoImage ? logoFileId : null,
-        fileName: pdfFile ? pdfFile.name : null,
+        coverImageUrl,
+        coverImagePath,
         pdfFileName: pdfFile ? pdfFile.name : null,
-        pdfFileId: pdfFile ? pdfFileId : null,
+        pdfUrl,
+        pdfPath,
+        logoUrl,
+        logoPath,
         downloadForm: {
           fields: ensurePrivacyField(formFields)
         }
       }
-      // Save metadata to localStorage
-      const result = addWhitepaper(payload)
+      // Save metadata to Firestore
+      const result = await addWhitepaper(payload)
       if (result.success) {
         toast.success('Whitepaper published successfully!')
         setSuccess('White paper published with files saved.')

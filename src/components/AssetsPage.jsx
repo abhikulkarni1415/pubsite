@@ -3,7 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { cardData } from './ExplorePage'
 import { getAllPublishedContent } from '../utils/dataManager'
-import { getBlobUrl } from '../utils/fileStorage'
 import ResourceCard from './ResourceCard'
 
 const typeMap = {
@@ -30,23 +29,18 @@ const AssetsPage = () => {
   const normalizedType = useMemo(() => typeMap[assetType], [assetType])
 
   useEffect(() => {
-    const content = getAllPublishedContent()
-    setAllContent(content)
+    const load = async () => {
+      const content = await getAllPublishedContent()
+      setAllContent(content)
 
-    content.forEach(item => {
-      if (item.coverFileId) {
-        getBlobUrl(item.coverFileId)
-          .then(url => {
-            setCardImages(prev => ({
-              ...prev,
-              [item.id]: url
-            }))
-          })
-          .catch(err => {
-            console.error(`Error loading image for ${item.id}:`, err)
-          })
-      }
-    })
+      const nextImages = {}
+      content.forEach(item => {
+        if (item.coverImageUrl) nextImages[item.id] = item.coverImageUrl
+      })
+      setCardImages(nextImages)
+    }
+
+    load()
   }, [])
 
   const filteredContent = normalizedType

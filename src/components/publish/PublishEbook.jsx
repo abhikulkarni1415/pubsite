@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addEbook } from '../../utils/dataManager'
-import { saveFile } from '../../utils/fileStorage'
+import { uploadFile } from '../../utils/fileStorage'
 import { ensurePrivacyField, isPrivacyField } from '../../utils/downloadForm'
 import RichTextEditor from '../RichTextEditor'
 import toast from 'react-hot-toast'
@@ -128,20 +128,22 @@ const PublishEbook = () => {
 
     setSubmitting(true)
     try {
-      // Generate unique file IDs
-      const ebookFileId = `ebook_${Date.now()}_ebook`;
-      const coverFileId = `ebook_${Date.now()}_cover`;
-      const logoFileId = `ebook_${Date.now()}_logo`;
+      // Upload files to Supabase Storage
+      let coverImageUrl = null, coverImagePath = null
+      let logoUrl = null, logoPath = null
+      let ebookUrl = null, ebookPath = null
 
-      // Save files to IndexedDB
-      if (ebookFile) {
-        await saveFile(ebookFileId, ebookFile);
-      }
       if (coverFile) {
-        await saveFile(coverFileId, coverFile);
+        const r = await uploadFile(coverFile, 'ebook/covers')
+        coverImageUrl = r.url; coverImagePath = r.path
       }
       if (logoFile) {
-        await saveFile(logoFileId, logoFile);
+        const r = await uploadFile(logoFile, 'ebook/logos')
+        logoUrl = r.url; logoPath = r.path
+      }
+      if (ebookFile) {
+        const r = await uploadFile(ebookFile, 'ebook/pdfs')
+        ebookUrl = r.url; ebookPath = r.path
       }
 
       const payload = {
@@ -149,19 +151,19 @@ const PublishEbook = () => {
         description,
         authors: authors.split(',').map(a => a.trim()).filter(Boolean),
         publishDate,
-        coverName: coverFile ? coverFile.name : null,
-        coverFileId: coverFile ? coverFileId : null,
-        logoName: logoFile ? logoFile.name : null,
-        logoFileId: logoFile ? logoFileId : null,
-        ebookName: ebookFile ? ebookFile.name : null,
+        coverImageUrl,
+        coverImagePath,
         ebookFileName: ebookFile ? ebookFile.name : null,
-        ebookFileId: ebookFile ? ebookFileId : null,
+        ebookUrl,
+        ebookPath,
+        logoUrl,
+        logoPath,
         downloadForm: {
           fields: ensurePrivacyField(formFields)
         }
       }
-      // Save metadata to localStorage
-      const result = addEbook(payload)
+      // Save metadata to Firestore
+      const result = await addEbook(payload)
       if (result.success) {
         toast.success('EBook published successfully!')
         setSuccess('EBook published with files saved.')

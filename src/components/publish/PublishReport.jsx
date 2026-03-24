@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addReport } from '../../utils/dataManager'
-import { saveFile } from '../../utils/fileStorage'
+import { uploadFile } from '../../utils/fileStorage'
 import { ensurePrivacyField, isPrivacyField } from '../../utils/downloadForm'
 import RichTextEditor from '../RichTextEditor'
 import toast from 'react-hot-toast'
@@ -128,20 +128,22 @@ const PublishReport = () => {
 
     setSubmitting(true)
     try {
-      // Generate unique file IDs
-      const pdfFileId = `report_${Date.now()}_pdf`;
-      const coverFileId = `report_${Date.now()}_cover`;
-      const logoFileId = `report_${Date.now()}_logo`;
+      // Upload files to Supabase Storage
+      let coverImageUrl = null, coverImagePath = null
+      let logoUrl = null, logoPath = null
+      let pdfUrl = null, pdfPath = null
 
-      // Save files to IndexedDB
-      if (pdfFile) {
-        await saveFile(pdfFileId, pdfFile);
-      }
       if (coverImage) {
-        await saveFile(coverFileId, coverImage);
+        const r = await uploadFile(coverImage, 'report/covers')
+        coverImageUrl = r.url; coverImagePath = r.path
       }
       if (logoImage) {
-        await saveFile(logoFileId, logoImage);
+        const r = await uploadFile(logoImage, 'report/logos')
+        logoUrl = r.url; logoPath = r.path
+      }
+      if (pdfFile) {
+        const r = await uploadFile(pdfFile, 'report/pdfs')
+        pdfUrl = r.url; pdfPath = r.path
       }
 
       const payload = {
@@ -149,19 +151,19 @@ const PublishReport = () => {
         summary,
         authors: authors.split(',').map(a => a.trim()).filter(Boolean),
         publishDate,
-        coverImageName: coverImage ? coverImage.name : null,
-        coverFileId: coverImage ? coverFileId : null,
-        logoName: logoImage ? logoImage.name : null,
-        logoFileId: logoImage ? logoFileId : null,
-        fileName: pdfFile ? pdfFile.name : null,
+        coverImageUrl,
+        coverImagePath,
         pdfFileName: pdfFile ? pdfFile.name : null,
-        pdfFileId: pdfFile ? pdfFileId : null,
+        pdfUrl,
+        pdfPath,
+        logoUrl,
+        logoPath,
         downloadForm: {
           fields: ensurePrivacyField(formFields)
         }
       }
-      // Save metadata to localStorage
-      const result = addReport(payload)
+      // Save metadata to Firestore
+      const result = await addReport(payload)
       if (result.success) {
         toast.success('Report published successfully!')
         setSuccess('Report published with files saved.')

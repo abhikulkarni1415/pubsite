@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from "framer-motion";
 import { getAllPublishedContent } from '../utils/dataManager';
-import { getBlobUrl } from '../utils/fileStorage';
 import ResourceCard from './ResourceCard';
 
 const LatestResources = () => {
@@ -11,27 +10,22 @@ const LatestResources = () => {
   const [cardImages, setCardImages] = useState({});
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Fetch latest published content from localStorage
+  // Fetch latest published content from Firestore
   useEffect(() => {
-    const content = getAllPublishedContent();
-    // Sort by createdAt in descending order and get top 9
-    const sorted = [...content].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    const latest = sorted.slice(0, 9);
-    setLatestCards(latest);
-    
-    // Load cover images for latest cards
-    latest.forEach(item => {
-      if (item.coverFileId) {
-        getBlobUrl(item.coverFileId).then(url => {
-          setCardImages(prev => ({
-            ...prev,
-            [item.id]: url
-          }));
-        }).catch(err => {
-          console.error(`Error loading image for ${item.id}:`, err);
-        });
-      }
-    });
+    const load = async () => {
+      const content = await getAllPublishedContent();
+      const sorted = [...content].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const latest = sorted.slice(0, 9);
+      setLatestCards(latest);
+
+      const nextImages = {};
+      latest.forEach(item => {
+        if (item.coverImageUrl) nextImages[item.id] = item.coverImageUrl;
+      });
+      setCardImages(nextImages);
+    };
+
+    load();
   }, []);
 
   // Auto-rotate carousel

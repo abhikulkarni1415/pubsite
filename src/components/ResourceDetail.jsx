@@ -2,9 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
-import { getAllPublishedContent } from '../utils/dataManager'
+import { addLeadSubmission, getResourceById } from '../utils/dataManager'
 import { generateDownloadPDF, downloadResourceFile, redirectToWebinar } from '../utils/pdfGenerator'
-import { getBlobUrl } from '../utils/fileStorage'
 import { ensurePrivacyField } from '../utils/downloadForm'
 import assets from '../assets/assets'
 
@@ -49,33 +48,21 @@ const ResourceDetail = () => {
     },
   ]
 
-  // Fetch resource data and cover image
+  // Fetch resource data from Firestore
   useEffect(() => {
-    const allContent = getAllPublishedContent()
-    const found = allContent.find(item => item.id === parseInt(resourceId))
-    if (found) {
-      setResource(found)
-      
-      // Load cover image if it exists
-      if (found.coverFileId) {
-        getBlobUrl(found.coverFileId).then(url => {
-          setCoverImageUrl(url)
-        }).catch(err => {
-          console.error('Error loading cover image:', err)
-        })
+    const load = async () => {
+      const found = await getResourceById(resourceId)
+      if (found) {
+        setResource(found)
+        setCoverImageUrl(found.coverImageUrl || null)
+        setLogoImageUrl(found.logoUrl || null)
+      } else {
+        toast.error('Resource not found')
+        navigate('/explore')
       }
-
-      if (found.logoFileId) {
-        getBlobUrl(found.logoFileId).then(url => {
-          setLogoImageUrl(url)
-        }).catch(err => {
-          console.error('Error loading logo image:', err)
-        })
-      }
-    } else {
-      toast.error('Resource not found')
-      navigate('/explore')
     }
+
+    load()
   }, [resourceId, navigate])
 
   const formFields = useMemo(() => {
@@ -164,6 +151,17 @@ const ResourceDetail = () => {
     }
 
     try {
+      // Persist lead capture before delivery
+      const emailField = formFields.find(f => f.type === 'email')
+      const leadEmail = emailField ? formData[emailField.id] : ''
+      await addLeadSubmission({
+        resourceId: resource.id,
+        resourceType: resource.type,
+        resourceTitle: resource.title,
+        email: String(leadEmail || ''),
+        data: formData
+      })
+
       // Download or redirect based on resource type
       if (['whitepaper', 'ebook', 'report'].includes(resource.type)) {
         await downloadResourceFile(resource)

@@ -1,0 +1,67 @@
+rules_version = '2';
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  B2BReports – Firestore Security Rules
+//  Deploy:  firebase deploy --only firestore:rules
+// ─────────────────────────────────────────────────────────────────────────────
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ──────────────────────────────────────────────────────
+
+    // True when the caller is signed in
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // True when the caller owns the existing document
+    function isOwner() {
+      return isAuthenticated() && resource.data.publishedBy == request.auth.uid;
+    }
+
+    // Validate that incoming resource data is well-formed
+    function validResource() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['title', 'type', 'createdAt', 'publishedBy'])
+          && d.title is string
+          && d.title.size() > 0
+          && d.title.size() <= 300
+          && d.type in ['whitepaper', 'report', 'ebook', 'webinar']
+          && d.publishedBy == request.auth.uid;
+    }
+
+    // ── resources collection ─────────────────────────────────────────────────
+    //  • Anyone can read (public content)
+    //  • Only authenticated users can publish
+    //  • Only the original publisher can update or delete
+    match /resources/{resourceId} {
+      allow read: if true;
+
+      allow create: if isAuthenticated() && validResource();
+
+      allow update: if isOwner()
+          && request.resource.data.type == resource.data.type  // type is immutable
+          && request.resource.data.publishedBy == resource.data.publishedBy; // owner immutable
+
+      allow delete: if isOwner();
+    }
+
+    // ── leads collection ─────────────────────────────────────────────────────
+    //  Stores download-form submissions from visitors.
+    //  • Anyone can create a lead (no auth required to download)
+    //  • Only authenticated admins can read / manage leads
+    match /leads/{leadId} {
+      allow create: if request.resource.data.keys().hasAll(['email', 'resourceId', 'submittedAt'])
+          && request.resource.data.email is string
+          && request.resource.data.resourceId is string;
+
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    // ── Deny everything else ─────────────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

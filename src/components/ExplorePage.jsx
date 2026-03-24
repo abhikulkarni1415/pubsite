@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from "framer-motion";
 import work_fitness_app from "../assets/work_fitness_app.png";
 import { getAllPublishedContent } from '../utils/dataManager';
-import { getBlobUrl } from '../utils/fileStorage';
 import ResourceCard from './ResourceCard';
 
 export const cardData = [
@@ -50,24 +49,20 @@ const ExplorePage = () => {
   const [allContent, setAllContent] = useState([]);
   const [cardImages, setCardImages] = useState({});
 
-  // Fetch published content from localStorage
+  // Fetch published content from Firestore
   useEffect(() => {
-    const content = getAllPublishedContent();
-    setAllContent(content);
-    
-    // Load cover images for all published content
-    content.forEach(item => {
-      if (item.coverFileId) {
-        getBlobUrl(item.coverFileId).then(url => {
-          setCardImages(prev => ({
-            ...prev,
-            [item.id]: url
-          }));
-        }).catch(err => {
-          console.error(`Error loading image for ${item.id}:`, err);
-        });
-      }
-    });
+    const load = async () => {
+      const content = await getAllPublishedContent();
+      setAllContent(content);
+
+      const nextImages = {};
+      content.forEach(item => {
+        if (item.coverImageUrl) nextImages[item.id] = item.coverImageUrl;
+      });
+      setCardImages(nextImages);
+    };
+
+    load();
   }, []);
 
   // Sort by createdAt (newest first)

@@ -4,7 +4,6 @@ import { Box, Pagination } from '@mui/material'
 import { motion } from 'framer-motion'
 import { cardData } from './ExplorePage'
 import { getAllPublishedContent } from '../utils/dataManager'
-import { getBlobUrl } from '../utils/fileStorage'
 import ResourceCard from './ResourceCard'
 
 const ExploreAll = () => {
@@ -14,24 +13,20 @@ const ExploreAll = () => {
   const [allContent, setAllContent] = useState([])
   const [cardImages, setCardImages] = useState({})
 
-  // Fetch published content from localStorage
+  // Fetch published content from Firestore
   useEffect(() => {
-    const content = getAllPublishedContent();
-    setAllContent(content);
-    
-    // Load cover images for all published content
-    content.forEach(item => {
-      if (item.coverFileId) {
-        getBlobUrl(item.coverFileId).then(url => {
-          setCardImages(prev => ({
-            ...prev,
-            [item.id]: url
-          }));
-        }).catch(err => {
-          console.error(`Error loading image for ${item.id}:`, err);
-        });
-      }
-    });
+    const load = async () => {
+      const content = await getAllPublishedContent()
+      setAllContent(content)
+
+      const nextImages = {}
+      content.forEach(item => {
+        if (item.coverImageUrl) nextImages[item.id] = item.coverImageUrl
+      })
+      setCardImages(nextImages)
+    }
+
+    load()
   }, []);
 
   // Combine default cards with published content and sort by date (newest first)

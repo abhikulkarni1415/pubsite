@@ -1,4 +1,3 @@
-import { downloadFile } from './fileStorage';
 
 /**
  * PDF/File Download Handler
@@ -65,36 +64,29 @@ For more resources, visit: https://b2breports.example.com
   window.URL.revokeObjectURL(url);
 };
 
-// Download actual resource file from IndexedDB
+// Download actual resource file via Supabase public URL
 export const downloadResourceFile = async (resourceData) => {
   try {
-    // Determine which file ID to use based on resource type
-    let fileId = null;
-    let fileName = null;
+    const url = resourceData.type === 'ebook' ? resourceData.ebookUrl : resourceData.pdfUrl
+    const fileName = resourceData.type === 'ebook'
+      ? resourceData.ebookFileName
+      : resourceData.pdfFileName
 
-    if (resourceData.type === 'ebook' && resourceData.ebookFileId) {
-      fileId = resourceData.ebookFileId;
-      fileName = resourceData.ebookFileName;
-    } else if (resourceData.type === 'whitepaper' && resourceData.pdfFileId) {
-      fileId = resourceData.pdfFileId;
-      fileName = resourceData.pdfFileName;
-    } else if (resourceData.type === 'report' && resourceData.pdfFileId) {
-      fileId = resourceData.pdfFileId;
-      fileName = resourceData.pdfFileName;
-    }
-
-    if (fileId) {
-      const success = await downloadFile(fileId, fileName);
-      if (!success) {
-        console.error('Failed to download file');
-      }
+    if (url) {
+      const link = document.createElement('a')
+      link.href = url
+      link.download = fileName || `${(resourceData.title || 'download').replace(/\s+/g, '_')}.pdf`
+      link.target = '_blank'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
     } else {
-      console.warn('No file found for this resource');
+      console.warn('No download URL found for this resource')
     }
   } catch (error) {
-    console.error('Error downloading file:', error);
+    console.error('Error downloading file:', error)
   }
-};
+}
 
 // Redirect to webinar link
 export const redirectToWebinar = (resourceData) => {

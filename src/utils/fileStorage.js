@@ -1,144 +1,61 @@
 /**
- * File Storage Manager - Uses IndexedDB to store actual file blobs
- * Perfect for testing phase before Firebase Storage migration
+ * File Storage - Supabase Storage backend
+ *
+ * Bucket: b2breports-assets (create as PUBLIC in Supabase dashboard)
  */
 
-const DB_NAME = 'b2breportsDB';
-const DB_VERSION = 1;
-const STORE_NAME = 'files';
+import { supabase } from '../supabase/client'
+import { auth } from '../firebase/config'
 
-let db = null;
+const BUCKET = 'b2breports-assets'
 
-// Initialize IndexedDB
-export const initFileDB = () => {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+export const uploadFile = async (file, folder) => {
+  const uid = auth.currentUser?.uid ?? 'anon'
+  const ext = file.name.split('.').pop()
+  const unique = `${uid}-${Date.now()}.${ext}`
+  const path = `${folder}/${unique}`
 
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => {
-      db = request.result;
-      resolve(db);
-    };
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(path, file, { cacheControl: '3600', upsert: false })
 
-    request.onupgradeneeded = (event) => {
-      const database = event.target.result;
-      if (!database.objectStoreNames.contains(STORE_NAME)) {
-        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
-      }
-    };
-  });
-};
+  if (error) throw new Error(`Upload failed: ${error.message}`)
 
-// Save file to IndexedDB
-export const saveFile = async (fileId, file) => {
-  if (!db) await initFileDB();
+  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
+  return { path, url: data.publicUrl }
+}
 
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
+export const getPublicUrl = (path) => {
+  if (!path) return null
+  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
+  return data.publicUrl
+}
 
-    const fileData = {
-      id: fileId,
-      blob: file,
-      name: file.name,
-      type: file.type,
-      size: file.size,
-      createdAt: new Date().toISOString()
-    };
+export const deleteStorageFile = async (path) => {
+  const { error } = await supabase.storage.from(BUCKET).remove([path])
+  if (error) throw new Error(`Delete failed: ${error.message}`)
+  return true
+}
 
-    const request = store.put(fileData);
+export const downloadFromUrl = (url, fileName) => {
+  if (!url) return false
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName || 'download'
+  link.target = '_blank'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  return true
+}
 
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(fileData);
-  });
-};
+// Legacy shim for existing components that still call getBlobUrl.
+export const getBlobUrl = (pathOrId) => {
+  if (!pathOrId) return Promise.resolve(null)
+  if (pathOrId.includes('/')) return Promise.resolve(getPublicUrl(pathOrId))
+  return Promise.resolve(null)
+}
 
-// Get file from IndexedDB
-export const getFile = async (fileId) => {
-  if (!db) await initFileDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readonly');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.get(fileId);
-
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
-  });
-};
-
-// Delete file from IndexedDB
-export const deleteFile = async (fileId) => {
-  if (!db) await initFileDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.delete(fileId);
-
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(true);
-  });
-};
-
-// Download file (create blob URL and trigger download)
-export const downloadFile = async (fileId, fileName) => {
-  try {
-    const fileData = await getFile(fileId);
-    if (!fileData) {
-      console.error('File not found:', fileId);
-      return false;
-    }
-
-    const url = URL.createObjectURL(fileData.blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName || fileData.name;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    return true;
-  } catch (error) {
-    console.error('Error downloading file:', error);
-    return false;
-  }
-};
-
-// Get file blob directly
-export const getFileBlob = async (fileId) => {
-  try {
-    const fileData = await getFile(fileId);
-    return fileData ? fileData.blob : null;
-  } catch (error) {
-    console.error('Error getting file blob:', error);
-    return null;
-  }
-};
-
-// Get blob URL for displaying images or media
-export const getBlobUrl = async (fileId) => {
-  try {
-    const blob = await getFileBlob(fileId);
-    if (!blob) return null;
-    return URL.createObjectURL(blob);
-  } catch (error) {
-    console.error('Error creating blob URL:', error);
-    return null;
-  }
-};
-
-// Clear all files (for testing/cleanup)
-export const clearAllFiles = async () => {
-  if (!db) await initFileDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-    const request = store.clear();
-
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(true);
-  });
-};
+// Legacy no-ops so stale imports do not crash old code paths.
+export const saveFile = async () => null
+export const initFileDB = async () => null

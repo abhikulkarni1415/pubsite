@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { addWebinar } from '../../utils/dataManager'
-import { saveFile } from '../../utils/fileStorage'
+import { uploadFile } from '../../utils/fileStorage'
 import { ensurePrivacyField, isPrivacyField } from '../../utils/downloadForm'
 import RichTextEditor from '../RichTextEditor'
 import toast from 'react-hot-toast'
@@ -125,9 +125,16 @@ const PublishWebinar = () => {
 
     setSubmitting(true)
     try {
-      const logoFileId = logoImage ? `webinar_${Date.now()}_logo` : null
-      if (logoImage && logoFileId) {
-        await saveFile(logoFileId, logoImage)
+      let coverImageUrl = null, coverImagePath = null
+      let logoUrl = null, logoPath = null
+
+      if (coverImage) {
+        const r = await uploadFile(coverImage, 'webinar/covers')
+        coverImageUrl = r.url; coverImagePath = r.path
+      }
+      if (logoImage) {
+        const r = await uploadFile(logoImage, 'webinar/logos')
+        logoUrl = r.url; logoPath = r.path
       }
 
       const payload = {
@@ -139,18 +146,19 @@ const PublishWebinar = () => {
         datetime: webinarType === 'upcoming' ? datetime : '',
         registrationLink: webinarType === 'upcoming' ? registrationLink : '',
         recordedLink: webinarType === 'recorded' ? recordedLink : '',
-        coverImageName: coverImage ? coverImage.name : null,
-        logoName: logoImage ? logoImage.name : null,
-        logoFileId,
+        coverImageUrl,
+        coverImagePath,
+        logoUrl,
+        logoPath,
         downloadForm: {
           fields: ensurePrivacyField(formFields)
         }
       }
-      // Save to localStorage
-      const result = addWebinar(payload)
+      // Save to Firestore
+      const result = await addWebinar(payload)
       if (result.success) {
         toast.success('Webinar published successfully!')
-        setSuccess('Webinar published (saved locally).')
+        setSuccess('Webinar published successfully.')
         // Reset form
         setTitle('')
         setDescription('')
@@ -227,7 +235,7 @@ const PublishWebinar = () => {
               <span className="text-sm text-gray-700">Select Image</span>
             </label>
             <div className="text-sm text-gray-600">
-              {coverImage ? `${coverImage.name} • ${Math.round(coverImage.size/1024)} KB` : 'No image chosen'}
+              {coverImage ? `${coverImage.name} • ${Math.round(coverImage.size / 1024)} KB` : 'No image chosen'}
             </div>
           </div>
           {errors.cover && <div className="text-red-600 text-sm mt-1">{errors.cover}</div>}
@@ -241,14 +249,14 @@ const PublishWebinar = () => {
               <span className="text-sm text-gray-700">Select Logo</span>
             </label>
             <div className="text-sm text-gray-600">
-              {logoImage ? `${logoImage.name} • ${Math.round(logoImage.size/1024)} KB` : 'No logo chosen'}
+              {logoImage ? `${logoImage.name} • ${Math.round(logoImage.size / 1024)} KB` : 'No logo chosen'}
             </div>
           </div>
           {errors.logo && <div className="text-red-600 text-sm mt-1">{errors.logo}</div>}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700">Webinar Type *</label>
+          <label className="block text-sm font-medium text-gray-700">Webinar Type</label>
           <div className="mt-2 flex flex-wrap items-center gap-6">
             <label className="inline-flex items-center gap-2 text-sm text-gray-700">
               <input
