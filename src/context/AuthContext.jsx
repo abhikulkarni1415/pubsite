@@ -9,7 +9,7 @@ import {
 import { auth } from '../firebase/config';
 
 const AuthContext = createContext(null);
-const AUTH_SESSION_KEY = 'pubsite_auth_session';
+const AUTH_SESSION_KEY = 'b2breports_auth_session';
 
 export const AuthProvider = ({ children }) => {
   const [isAuth, setIsAuth] = useState(false);

@@ -4,10 +4,10 @@
  */
 
 const STORAGE_KEYS = {
-  EBOOKS: 'pubsite_ebooks',
-  WEBINARS: 'pubsite_webinars',
-  WHITEPAPERS: 'pubsite_whitepapers',
-  REPORTS: 'pubsite_reports'
+  EBOOKS: 'b2breports_ebooks',
+  WEBINARS: 'b2breports_webinars',
+  WHITEPAPERS: 'b2breports_whitepapers',
+  REPORTS: 'b2breports_reports'
 };
 
 // Initialize localStorage if empty

@@ -3,7 +3,7 @@
  * Perfect for testing phase before Firebase Storage migration
  */
 
-const DB_NAME = 'pubsiteDB';
+const DB_NAME = 'b2breportsDB';
 const DB_VERSION = 1;
 const STORE_NAME = 'files';
 

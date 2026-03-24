@@ -48,7 +48,7 @@ Download Date:          ${new Date().toLocaleString()}
 
 Thank you for downloading from LeadWisdom Solutions!
 
-For more resources, visit: https://pubsite.example.com
+For more resources, visit: https://b2breports.example.com
 
 ================================================================================
 `;
