@@ -1,0 +1,370 @@
+import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { addEbook } from '../../utils/dataManager'
+import { saveFile } from '../../utils/fileStorage'
+import { ensurePrivacyField, isPrivacyField } from '../../utils/downloadForm'
+import toast from 'react-hot-toast'
+
+const PublishEbook = () => {
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [authors, setAuthors] = useState('')
+  const [coverFile, setCoverFile] = useState(null)
+  const [ebookFile, setEbookFile] = useState(null)
+  const [formFields, setFormFields] = useState(() => ensurePrivacyField([]))
+  const [errors, setErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
+  const [success, setSuccess] = useState('')
+  const navigate = useNavigate()
+
+  const addField = () => {
+    const newId = `field_${Date.now()}`
+    setFormFields(prev => ([
+      ...prev,
+      {
+        id: newId,
+        label: 'New Field',
+        type: 'text',
+        required: false,
+        placeholder: ''
+      }
+    ]))
+  }
+
+  const updateField = (id, key, value) => {
+    setFormFields(prev => prev.map(field => (
+      field.id === id ? { ...field, [key]: value } : field
+    )))
+  }
+
+  const addRadioOption = (id) => {
+    setFormFields(prev => prev.map(field => (
+      field.id === id
+        ? { ...field, options: [...(field.options || []), ''] }
+        : field
+    )))
+  }
+
+  const updateRadioOption = (id, index, value) => {
+    setFormFields(prev => prev.map(field => {
+      if (field.id !== id) return field
+      const options = [...(field.options || [])]
+      options[index] = value
+      return { ...field, options }
+    }))
+  }
+
+  const removeRadioOption = (id, index) => {
+    setFormFields(prev => prev.map(field => {
+      if (field.id !== id) return field
+      const options = [...(field.options || [])]
+      options.splice(index, 1)
+      return { ...field, options }
+    }))
+  }
+
+  const removeField = (id) => {
+    setFormFields(prev => prev.filter(field => (
+      field.id !== id || isPrivacyField(field)
+    )))
+  }
+
+  const handleCoverChange = (e) => {
+    const f = e.target.files && e.target.files[0]
+    if (f && !f.type.startsWith('image/')) {
+      setErrors(prev => ({ ...prev, cover: 'Please upload an image for the cover.' }))
+      setCoverFile(null)
+      return
+    }
+    setErrors(prev => ({ ...prev, cover: null }))
+    setCoverFile(f)
+  }
+
+  const handleEbookChange = (e) => {
+    const f = e.target.files && e.target.files[0]
+    if (f && f.type !== 'application/pdf' && !f.type.startsWith('application/epub+zip')) {
+      setErrors(prev => ({ ...prev, ebook: 'Upload a PDF or EPUB file.' }))
+      setEbookFile(null)
+      return
+    }
+    setErrors(prev => ({ ...prev, ebook: null }))
+    setEbookFile(f)
+  }
+
+  const validate = () => {
+    const e = {}
+    if (!title.trim()) e.title = 'Title is required.'
+    if (!description.trim() || description.trim().length < 20) e.description = 'Description should be at least 20 characters.'
+    if (!authors.trim()) e.authors = 'Provide at least one author.'
+    if (!coverFile) e.cover = 'Upload a cover image.'
+    if (!ebookFile) e.ebook = 'Upload the eBook file (PDF or EPUB).'
+    return e
+  }
+
+  const handleSubmit = async (ev) => {
+    ev.preventDefault()
+    setSuccess('')
+    const eObj = validate()
+    setErrors(eObj)
+    if (Object.keys(eObj).length) return
+
+    setSubmitting(true)
+    try {
+      // Generate unique file IDs
+      const ebookFileId = `ebook_${Date.now()}_ebook`;
+      const coverFileId = `ebook_${Date.now()}_cover`;
+
+      // Save files to IndexedDB
+      if (ebookFile) {
+        await saveFile(ebookFileId, ebookFile);
+      }
+      if (coverFile) {
+        await saveFile(coverFileId, coverFile);
+      }
+
+      const payload = {
+        title,
+        description,
+        authors: authors.split(',').map(a => a.trim()).filter(Boolean),
+        coverName: coverFile ? coverFile.name : null,
+        coverFileId: coverFile ? coverFileId : null,
+        ebookName: ebookFile ? ebookFile.name : null,
+        ebookFileName: ebookFile ? ebookFile.name : null,
+        ebookFileId: ebookFile ? ebookFileId : null,
+        downloadForm: {
+          fields: ensurePrivacyField(formFields)
+        }
+      }
+      // Save metadata to localStorage
+      const result = addEbook(payload)
+      if (result.success) {
+        toast.success('EBook published successfully!')
+        setSuccess('EBook published with files saved.')
+        // Reset form
+        setTitle('')
+        setDescription('')
+        setAuthors('')
+        setCoverFile(null)
+        setEbookFile(null)
+        setSubmitting(false)
+        // Redirect after 2 seconds
+        setTimeout(() => navigate('/explore'), 2000)
+      } else {
+        throw new Error(result.error)
+      }
+    } catch (err) {
+      setSubmitting(false)
+      setErrors({ submit: 'Failed to submit. ' + err.message })
+      toast.error('Failed to publish ebook')
+    }
+  }
+
+  return (
+    <div className="max-w-3xl mx-auto px-6 py-16">
+      <div className="text-center mb-8">
+        <span className="inline-flex items-center rounded-full bg-primary-light px-4 py-1.5 text-xs md:text-sm font-semibold uppercase tracking-wide text-primary mb-4">
+          Ebook
+        </span>
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">Publish EBook</h2>
+        <p className="text-base md:text-lg text-gray-600 dark:text-gray-300 mt-3 max-w-2xl mx-auto">Create an eBook entry with cover image, author, file upload, and short description for listings.</p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-md p-8 space-y-6">
+        {success && <div className="text-sm text-green-700 bg-green-50 p-3 rounded">{success}</div>}
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Title *</label>
+          <input value={title} onChange={e => setTitle(e.target.value)} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="EBook title" />
+          {errors.title && <div className="text-red-600 text-sm mt-1">{errors.title}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Short Description *</label>
+          <textarea value={description} onChange={e => setDescription(e.target.value)} rows={4} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Short description for listings"></textarea>
+          {errors.description && <div className="text-red-600 text-sm mt-1">{errors.description}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Authors *</label>
+          <input value={authors} onChange={e => setAuthors(e.target.value)} className="mt-2 block w-full border border-gray-200 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Comma-separated authors" />
+          {errors.authors && <div className="text-red-600 text-sm mt-1">{errors.authors}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Cover Image *</label>
+          <div className="mt-2 flex items-center gap-4">
+            <label className="cursor-pointer inline-flex items-center px-4 py-2 bg-gray-100 border border-gray-200 rounded-md hover:bg-gray-50">
+              <input type="file" accept="image/*" onChange={handleCoverChange} className="hidden" />
+              <span className="text-sm text-gray-700">Choose image</span>
+            </label>
+            <div className="text-sm text-gray-600">{coverFile ? `${coverFile.name} • ${Math.round(coverFile.size/1024)} KB` : 'No image chosen'}</div>
+          </div>
+          {errors.cover && <div className="text-red-600 text-sm mt-1">{errors.cover}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">EBook File (PDF or EPUB) *</label>
+          <div className="mt-2 flex items-center gap-4">
+            <label className="cursor-pointer inline-flex items-center px-4 py-2 bg-gray-100 border border-gray-200 rounded-md hover:bg-gray-50">
+              <input type="file" accept="application/pdf,application/epub+zip" onChange={handleEbookChange} className="hidden" />
+              <span className="text-sm text-gray-700">Select file</span>
+            </label>
+            <div className="text-sm text-gray-600">{ebookFile ? `${ebookFile.name} • ${Math.round(ebookFile.size/1024)} KB` : 'No file chosen'}</div>
+          </div>
+          {errors.ebook && <div className="text-red-600 text-sm mt-1">{errors.ebook}</div>}
+        </div>
+        
+        <div className="border-t border-gray-200 pt-6">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900">Download Form Fields</h3>
+            </div>
+            <button
+              type="button"
+              onClick={addField}
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-hover"
+            >
+              + Add Field
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            {formFields.map((field) => (
+              <div key={field.id} className="rounded-xl border border-gray-200 p-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Label</label>
+                    <input
+                      value={field.label}
+                      onChange={(e) => updateField(field.id, 'label', e.target.value)}
+                      className="mt-2 block w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                      placeholder="Field label"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Type</label>
+                    <select
+                      value={field.type}
+                      onChange={(e) => updateField(field.id, 'type', e.target.value)}
+                      disabled={isPrivacyField(field)}
+                      className="mt-2 block w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                    >
+                      <option value="text">Text</option>
+                      <option value="email">Email</option>
+                      <option value="phone">Phone</option>
+                      <option value="textarea">Textarea</option>
+                      <option value="checkbox">Checkbox</option>
+                      <option value="radio">Radio</option>
+                    </select>
+                  </div>
+                </div>
+
+                {field.type !== 'checkbox' && field.type !== 'radio' && (
+                  <div className="mt-4">
+                    <label className="block text-sm font-medium text-gray-700">Placeholder</label>
+                    <input
+                      value={field.placeholder || ''}
+                      onChange={(e) => updateField(field.id, 'placeholder', e.target.value)}
+                      className="mt-2 block w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                      placeholder="Optional placeholder"
+                    />
+                  </div>
+                )}
+
+                {field.type === 'radio' && (
+                  <div className="mt-4">
+                    <label className="block text-sm font-medium text-gray-700">Options</label>
+                    <div className="mt-2 space-y-2">
+                      {(field.options || []).map((option, index) => (
+                        <div key={`${field.id}_option_${index}`} className="flex items-center gap-2">
+                          <input
+                            value={option}
+                            onChange={(e) => updateRadioOption(field.id, index, e.target.value)}
+                            className="flex-1 border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                            placeholder={`Option ${index + 1}`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeRadioOption(field.id, index)}
+                            className="text-sm text-red-600 hover:text-red-700"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => addRadioOption(field.id)}
+                        className="text-sm text-primary hover:text-primary-hover"
+                      >
+                        + Add option
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {field.type === 'checkbox' && (
+                  <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">Link Text</label>
+                      <input
+                        value={field.linkText || ''}
+                        onChange={(e) => updateField(field.id, 'linkText', e.target.value)}
+                        className="mt-2 block w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                        placeholder="Privacy Policy"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">Link URL</label>
+                      <input
+                        value={field.linkUrl || ''}
+                        onChange={(e) => updateField(field.id, 'linkUrl', e.target.value)}
+                        className="mt-2 block w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                        placeholder="/privacy-policy"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-4 flex items-center justify-between">
+                  <label className="inline-flex items-center gap-2 text-sm text-gray-700">
+                    <input
+                      type="checkbox"
+                      checked={field.required}
+                      onChange={(e) => updateField(field.id, 'required', e.target.checked)}
+                      className="rounded border-gray-300 text-primary focus:ring-primary"
+                    />
+                    Required
+                  </label>
+                  {isPrivacyField(field) ? (
+                    <span className="text-sm text-gray-500">Required policy field</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => removeField(field.id)}
+                      className="text-sm text-red-600 hover:text-red-700"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {errors.submit && <div className="text-red-600 text-sm">{errors.submit}</div>}
+
+        <div className="flex items-center justify-between">
+          <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 bg-primary text-black px-5 py-2 rounded-full font-medium hover:scale-[1.02] transition">
+            {submitting ? 'Publishing...' : 'Publish EBook'}
+          </button>
+          <button type="button" onClick={() => navigate(-1)} className="text-sm text-gray-600 hover:underline">Cancel</button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+export default PublishEbook

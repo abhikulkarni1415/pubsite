@@ -1,0 +1,463 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap');
+@import "tailwindcss";
+
+
+@custom-variant dark (&:where(.dark &));
+
+/* ============================================
+   TYPOGRAPHY SYSTEM - Enterprise SaaS
+   ============================================ */
+
+/* Base Typography */
+*{
+  font-family: "Manrope", sans-serif;
+  cursor: none;
+}
+
+/* Typography Scale - 8px baseline */
+.text-h1 { font-size: 3rem; line-height: 3.5rem; font-weight: 700; letter-spacing: -0.02em; } /* 48px */
+.text-h2 { font-size: 2.25rem; line-height: 2.75rem; font-weight: 700; letter-spacing: -0.01em; } /* 36px */
+.text-h3 { font-size: 1.875rem; line-height: 2.375rem; font-weight: 600; } /* 30px */
+.text-h4 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; } /* 24px */
+.text-h5 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; } /* 20px */
+.text-h6 { font-size: 1.125rem; line-height: 1.625rem; font-weight: 600; } /* 18px */
+
+.text-body-lg { font-size: 1.125rem; line-height: 1.75rem; font-weight: 400; } /* 18px */
+.text-body { font-size: 1rem; line-height: 1.5rem; font-weight: 400; } /* 16px - default */
+.text-body-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; } /* 14px */
+
+.text-caption { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; color: var(--color-text-secondary); } /* 14px */
+.text-label { font-size: 0.75rem; line-height: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; } /* 12px */
+
+/* Text Color Classes */
+.text-primary-content { color: var(--color-text-primary) !important; }
+.text-secondary-content { color: var(--color-text-secondary) !important; }
+.text-tertiary-content { color: var(--color-text-tertiary) !important; }
+
+/* Responsive Typography */
+@media (max-width: 768px) {
+  .text-h1 { font-size: 2.25rem; line-height: 2.75rem; } /* 36px mobile */
+  .text-h2 { font-size: 1.875rem; line-height: 2.375rem; } /* 30px mobile */
+  .text-h3 { font-size: 1.5rem; line-height: 2rem; } /* 24px mobile */
+}
+
+@theme {
+  /* Enterprise Blue Color System - WCAG AAA Compliant */
+  --color-primary: #0066FF; /* Primary CTA - vibrant blue */
+  --color-primary-hover: #0052CC; /* Primary hover state */
+  --color-primary-light: #E6F0FF; /* Primary backgrounds */
+  
+  --color-secondary: #4A5568; /* Secondary actions - neutral gray */
+  --color-secondary-hover: #2D3748;
+  
+  --color-tertiary: #F7FAFC; /* Tertiary/ghost button bg */
+  
+  --color-success: #10B981; /* Success state */
+  --color-warning: #F59E0B; /* Warning state */
+  --color-error: #EF4444; /* Error state */
+  
+  --color-text-primary: #1A202C; /* Primary text - near black */
+  --color-text-secondary: #4A5568; /* Secondary text */
+  --color-text-tertiary: #718096; /* Tertiary text */
+  
+  --color-border: #E2E8F0; /* Borders and dividers */
+  --color-base: #FFFFFF; /* Base background */
+  --color-surface: #F7FAFC; /* Surface/card background */
+}
+
+/* Root variables for broader usage */
+:root {
+  --color-primary: #0066FF;
+  --color-primary-hover: #0052CC;
+  --color-primary-light: #E6F0FF;
+  
+  --color-secondary: #4A5568;
+  --color-secondary-hover: #2D3748;
+  
+  --color-tertiary: #F7FAFC;
+  
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+  
+  --color-text-primary: #1A202C;
+  --color-text-secondary: #4A5568;
+  --color-text-tertiary: #718096;
+  
+  --color-border: #E2E8F0;
+  --color-base: #FFFFFF;
+  --color-surface: #F7FAFC;
+}
+
+/* Dark mode overrides - High contrast, WCAG compliant */
+.dark, .dark :root {
+  --color-primary: #3B82F6; /* Lighter blue for dark mode */
+  --color-primary-hover: #60A5FA;
+  --color-primary-light: #1E3A5F;
+  
+  --color-secondary: #94A3B8;
+  --color-secondary-hover: #CBD5E1;
+  
+  --color-tertiary: #1E293B;
+  
+  --color-success: #34D399;
+  --color-warning: #FBBF24;
+  --color-error: #F87171;
+  
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #CBD5E1;
+  --color-text-tertiary: #94A3B8;
+  
+  --color-border: #334155;
+  --color-base: #0F172A;
+  --color-surface: #1E293B;
+}
+
+/* ============================================
+   UTILITY CLASSES - Enterprise Design System
+   ============================================ */
+
+/* Primary Color Utilities */
+.bg-primary { background-color: var(--color-primary) !important; }
+.bg-primary-hover { background-color: var(--color-primary-hover) !important; }
+.bg-primary-light { background-color: var(--color-primary-light) !important; }
+.text-primary { color: var(--color-primary) !important; }
+.border-primary { border-color: var(--color-primary) !important; }
+.hover\:bg-primary:hover { background-color: var(--color-primary) !important; }
+.hover\:bg-primary-hover:hover { background-color: var(--color-primary-hover) !important; }
+.hover\:text-primary:hover { color: var(--color-primary) !important; }
+.hover\:border-primary:hover { border-color: var(--color-primary) !important; }
+
+/* Secondary Color Utilities */
+.bg-secondary { background-color: var(--color-secondary) !important; }
+.bg-secondary-hover { background-color: var(--color-secondary-hover) !important; }
+.text-secondary { color: var(--color-secondary) !important; }
+.hover\:bg-secondary:hover { background-color: var(--color-secondary) !important; }
+.hover\:bg-secondary-hover:hover { background-color: var(--color-secondary-hover) !important; }
+
+/* Semantic Color Utilities */
+.bg-success { background-color: var(--color-success) !important; }
+.bg-warning { background-color: var(--color-warning) !important; }
+.bg-error { background-color: var(--color-error) !important; }
+.text-success { color: var(--color-success) !important; }
+.text-warning { color: var(--color-warning) !important; }
+.text-error { color: var(--color-error) !important; }
+
+/* ============================================
+   SPACING SYSTEM - 8px Grid
+   Scale: 8, 16, 24, 32, 40, 48, 64, 80, 96, 128px
+   Usage: spacing-[size] for margin/padding
+   ============================================ */
+
+:root {
+  --spacing-1: 0.5rem;   /* 8px */
+  --spacing-2: 1rem;     /* 16px */
+  --spacing-3: 1.5rem;   /* 24px */
+  --spacing-4: 2rem;     /* 32px */
+  --spacing-5: 2.5rem;   /* 40px */
+  --spacing-6: 3rem;     /* 48px */
+  --spacing-8: 4rem;     /* 64px */
+  --spacing-10: 5rem;    /* 80px */
+  --spacing-12: 6rem;    /* 96px */
+  --spacing-16: 8rem;    /* 128px */
+  
+  --container-max-width: 80rem; /* 1280px */
+  --container-padding-mobile: 1rem; /* 16px */
+  --container-padding-tablet: 2rem; /* 32px */
+  --container-padding-desktop: 4rem; /* 64px */
+}
+
+/* Container Utility */
+.container-custom {
+  max-width: var(--container-max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--container-padding-mobile);
+  padding-right: var(--container-padding-mobile);
+}
+
+@media (min-width: 768px) {
+  .container-custom {
+    padding-left: var(--container-padding-tablet);
+    padding-right: var(--container-padding-tablet);
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-custom {
+    padding-left: var(--container-padding-desktop);
+    padding-right: var(--container-padding-desktop);
+  }
+}
+
+/* Section Spacing */
+.section-padding {
+  padding-top: var(--spacing-12);    /* 96px */
+  padding-bottom: var(--spacing-12);  /* 96px */
+}
+
+@media (max-width: 768px) {
+  .section-padding {
+    padding-top: var(--spacing-8);    /* 64px */
+    padding-bottom: var(--spacing-8);  /* 64px */
+  }
+}
+
+/* Card Padding */
+.card-padding {
+  padding: var(--spacing-4); /* 32px */
+}
+
+.card-padding-sm {
+  padding: var(--spacing-3); /* 24px */
+}
+
+.card-padding-lg {
+  padding: var(--spacing-6); /* 48px */
+}
+
+/* ============================================
+   LAYOUT & STRUCTURE
+   ============================================ */
+
+/* Navbar */
+:root {
+  --navbar-height: 4.5rem; /* 72px - follows 8px grid */
+}
+
+.site-navbar { 
+  min-height: var(--navbar-height);
+}
+
+.site-content { 
+  padding-top: var(--navbar-height);
+}
+
+.hero-nav .site-content {
+  padding-top: 0;
+}
+
+/* Hero Section */
+.hero-overlap { 
+  margin-top: 0; 
+  padding-top: 0; 
+}
+
+/* Page Background */
+body, #root, .site-root {
+  background-color: var(--color-base) !important;
+}
+
+.dark body, .dark #root {
+  background-color: var(--color-base) !important;
+}
+
+/* Override Tailwind defaults with design system colors */
+.bg-gray-50 { background-color: var(--color-surface) !important; }
+.bg-gray-100 { background-color: var(--color-tertiary) !important; }
+.bg-gray-900 { background-color: var(--color-surface) !important; }
+.dark .bg-gray-950 { background-color: var(--color-base) !important; }
+
+.bg-white { background-color: var(--color-base) !important; }
+.dark .bg-gray-900 { background-color: var(--color-surface) !important; }
+
+/* Text color overrides */
+.text-gray-500 { color: var(--color-text-tertiary) !important; }
+.text-gray-600 { color: var(--color-text-secondary) !important; }
+.text-gray-700 { color: var(--color-text-primary) !important; }
+.text-gray-900 { color: var(--color-text-primary) !important; }
+
+.dark .text-gray-300 { color: var(--color-text-secondary) !important; }
+.dark .text-gray-400 { color: var(--color-text-tertiary) !important; }
+.dark .text-white { color: var(--color-text-primary) !important; }
+
+/* Border color overrides */
+.border-gray-200 { border-color: var(--color-border) !important; }
+.dark .border-gray-700 { border-color: var(--color-border) !important; }
+
+/* Card Styles */
+.card {
+  background-color: var(--color-base);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem; /* 12px */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.dark .card {
+  background-color: var(--color-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dark .card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ============================================
+   BUTTON SYSTEM - Enterprise B2B SaaS
+   Sizes: sm (32px), md (40px), lg (48px), xl (56px)
+   Types: primary, secondary, tertiary (ghost)
+   ============================================ */
+
+/* Base Button Reset */
+button, 
+input[type="button"], 
+input[type="submit"], 
+.btn {
+  font-family: "Manrope", sans-serif;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+/* ===== PRIMARY BUTTONS (High Contrast CTA) ===== */
+.btn-primary {
+  background-color: var(--color-primary) !important;
+  color: #FFFFFF !important;
+  border-radius: 0.5rem !important; /* 8px */
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover) !important;
+  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.24) !important;
+  transform: translateY(-1px) !important;
+}
+
+.btn-primary:active {
+  transform: translateY(0) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* ===== SECONDARY BUTTONS (Outlined) ===== */
+.btn-secondary {
+  background-color: transparent !important;
+  color: var(--color-text-primary) !important;
+  border: 2px solid var(--color-border) !important;
+  border-radius: 0.5rem !important;
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-surface) !important;
+  border-color: var(--color-secondary) !important;
+  color: var(--color-secondary) !important;
+}
+
+.btn-secondary:active {
+  background-color: var(--color-border) !important;
+}
+
+/* Dark mode secondary */
+.dark .btn-secondary {
+  color: var(--color-text-primary) !important;
+  border-color: var(--color-border) !important;
+}
+
+.dark .btn-secondary:hover {
+  background-color: var(--color-tertiary) !important;
+  border-color: var(--color-text-secondary) !important;
+}
+
+/* ===== TERTIARY BUTTONS (Ghost/Text) ===== */
+.btn-tertiary {
+  background-color: transparent !important;
+  color: var(--color-text-secondary) !important;
+  border: none !important;
+  padding: 0.5rem 1rem !important;
+}
+
+.btn-tertiary:hover {
+  background-color: var(--color-surface) !important;
+  color: var(--color-text-primary) !important;
+}
+
+.btn-tertiary:active {
+  background-color: var(--color-border) !important;
+}
+
+/* ===== BUTTON SIZES ===== */
+/* Small: 32px height */
+.btn-sm {
+  padding: 0.375rem 1rem !important; /* 6px 16px */
+  font-size: 0.875rem !important; /* 14px */
+  line-height: 1.25rem !important;
+}
+
+/* Medium: 40px height (default) */
+.btn-md {
+  padding: 0.625rem 1.5rem !important; /* 10px 24px */
+  font-size: 1rem !important; /* 16px */
+  line-height: 1.5rem !important;
+}
+
+/* Large: 48px height */
+.btn-lg {
+  padding: 0.875rem 2rem !important; /* 14px 32px */
+  font-size: 1.125rem !important; /* 18px */
+  line-height: 1.75rem !important;
+}
+
+/* Extra Large: 56px height */
+.btn-xl {
+  padding: 1.125rem 2.5rem !important; /* 18px 40px */
+  font-size: 1.125rem !important; /* 18px */
+  line-height: 1.75rem !important;
+}
+
+/* ===== BUTTON VARIANTS ===== */
+/* Rounded/Pill style */
+.btn-rounded {
+  border-radius: 9999px !important;
+}
+
+/* Full width */
+.btn-block {
+  width: 100% !important;
+}
+
+/* Icon only buttons */
+.btn-icon {
+  padding: 0.5rem !important;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+}
+
+/* Disabled state */
+.btn:disabled,
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-tertiary:disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+.btn:disabled:hover,
+.btn-primary:disabled:hover,
+.btn-secondary:disabled:hover,
+.btn-tertiary:disabled:hover {
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Hide scrollbar for modal */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
