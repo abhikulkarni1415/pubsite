@@ -68,6 +68,18 @@ const ResourceDetail = () => {
     load()
   }, [resourceId, navigate])
 
+  useEffect(() => {
+    const previousTitle = document.title
+
+    if (resource?.title) {
+      document.title = resource.title
+    }
+
+    return () => {
+      document.title = previousTitle
+    }
+  }, [resource])
+
   const formFields = useMemo(() => {
     if (!resource) return []
 

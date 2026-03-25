@@ -1,14 +1,34 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import assets from "../assets/assets";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase/config";
+import { getAllPublishedContent } from "../utils/dataManager";
 
-const Footer = ({ theme, onContactClick }) => {
+const Footer = () => {
   const [subscribeEmail, setSubscribeEmail] = useState("");
   const [submittingSubscribe, setSubmittingSubscribe] = useState(false);
+  const [latestResources, setLatestResources] = useState([]);
+
+  const getFirstThreeWords = (text = "") => {
+    const words = String(text).trim().split(/\s+/).filter(Boolean);
+    if (words.length <= 3) return words.join(" ");
+    return `${words.slice(0, 3).join(" ")}...`;
+  };
+
+  useEffect(() => {
+    const loadLatest = async () => {
+      const content = await getAllPublishedContent();
+      const latest = [...content]
+        .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+        .slice(0, 3);
+      setLatestResources(latest);
+    };
+
+    loadLatest();
+  }, []);
 
   const handleSubscribe = async (event) => {
     event.preventDefault();
@@ -60,51 +80,42 @@ const Footer = ({ theme, onContactClick }) => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
-            className="flex-shrink-0"
+            className="flex-shrink-0 space-y-5"
           >
             <img
               src={assets.salesbie_logo}
               alt="B2BReports Logo"
               className="h-20"
             />
-          </motion.div>
 
-          {/* Middle Section - Quick Links */}
-          {/* Quick Links */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.25 }}
-            viewport={{ once: true }}
-            className="lg:pl-6"
-          >
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-5">
-              Quick Links
-            </h3>
-            <ul className="space-y-3 text-base text-gray-600 dark:text-gray-400">
-              <li>
-                <a href="#hero" className="hover:text-primary transition">
-                  Home
+            <div>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+                Our Address
+              </h3>
+              <h4 className="font-semibold text-gray-900 dark:text-white text-base mb-2">
+                INDIA (HQ):
+              </h4>
+              <p className="text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+                A7, 4th Floor, Srushti, Baner Rd,<br />
+                Baner, Pune, Maharashtra 411045
+              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
+                <span className="font-semibold">Phone:</span> +91-880-555-1680
+              </p>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                <span className="font-semibold">Email:</span>{" "}
+                <a href="mailto:contact@salesbie.co" className="text-primary hover:underline">
+                  contact@salesbie.co
                 </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-primary transition">
-                  About
-                </a>
-              </li>
-              <li>
-                <button onClick={onContactClick} className="hover:text-primary transition text-left">
-                  Contact Us
-                </button>
-              </li>
-            </ul>
+              </p>
+            </div>
           </motion.div>
 
           {/* Asset Types */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
+            transition={{ duration: 0.6, delay: 0.25 }}
             viewport={{ once: true }}
             className="lg:pl-6"
           >
@@ -135,7 +146,37 @@ const Footer = ({ theme, onContactClick }) => {
             </ul>
           </motion.div>
 
-          {/* Our Address - Right */}
+          {/* Latest Resources */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            viewport={{ once: true }}
+            className="lg:pl-6 min-w-0 text-center"
+          >
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-5">
+              Latest Resources
+            </h3>
+            {latestResources.length > 0 ? (
+              <ul className="space-y-3 text-base text-gray-600 dark:text-gray-400">
+                {latestResources.map((resource) => (
+                  <li key={resource.id} className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => window.open(`/resource/${resource.id}`, "_blank", "noopener,noreferrer")}
+                      className="block max-w-[260px] text-center hover:text-primary transition leading-relaxed whitespace-normal break-words"
+                    >
+                      {getFirstThreeWords(resource.title || "Untitled Resource")}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-base text-gray-600 dark:text-gray-400">No resources available yet.</p>
+            )}
+          </motion.div>
+
+          {/* Newsletter */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -143,33 +184,8 @@ const Footer = ({ theme, onContactClick }) => {
             viewport={{ once: true }}
             className="flex-shrink-0"
           >
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-5">
-              Our Address
-            </h3>
-            <div className="space-y-6">
-              <div>
-                <h4 className="font-semibold text-gray-900 dark:text-white text-base mb-2">
-                  INDIA (HQ):
-                </h4>
-                <p className="text-base text-gray-600 dark:text-gray-400 leading-relaxed">
-                  A7, 4th Floor, Srushti, Baner Rd,<br />
-                  Baner, Pune, Maharashtra 411045
-                </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
-                  <span className="font-semibold">Phone:</span> +91-880-555-1680
-                </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                  <span className="font-semibold">Email:</span>{" "}
-                  <a href="mailto:contact@salesbie.co" className="text-primary hover:underline">
-                    contact@salesbie.co
-                  </a>
-                </p>
-              </div>
-            </div>
-
-            {/* Newsletter — inline, no box */}
             <div className="mt-6">
-              <h4 className="text-sm font-bold text-gray-900 dark:text-white mb-2">Our Newsletter</h4>
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-5">Our Newsletter</h3>
               <form onSubmit={handleSubscribe} className="flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600">
                 <input
                   type="email"

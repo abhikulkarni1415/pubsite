@@ -53,6 +53,25 @@ const AppLayout = () => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [location.pathname, location.search])
 
+  useEffect(() => {
+    const isResourceRoute = location.pathname.startsWith('/resource/')
+    const href = isResourceRoute ? '/resource-favicon.ico?v=resource' : '/favicon-b2breports.svg?v=main'
+    const type = isResourceRoute ? 'image/x-icon' : 'image/svg+xml'
+
+    const iconLink = document.getElementById('app-favicon')
+    const shortcutIconLink = document.getElementById('app-shortcut-favicon')
+
+    if (iconLink) {
+      iconLink.setAttribute('href', href)
+      iconLink.setAttribute('type', type)
+    }
+
+    if (shortcutIconLink) {
+      shortcutIconLink.setAttribute('href', href)
+      shortcutIconLink.setAttribute('type', type)
+    }
+  }, [location.pathname])
+
   const dotRef = useRef(null)
   const outlineRef = useRef(null)
 
@@ -119,7 +138,7 @@ const AppLayout = () => {
           <Route path="/viewer-inbox" element={<ProtectedRoutes><ViewerInbox /></ProtectedRoutes>} />
         </Routes>
         {!isResourceDetailPage && (
-          <Footer theme={theme} onContactClick={() => setIsContactModalOpen(true)} />
+          <Footer />
         )}
         <ScrollToTop />
         
