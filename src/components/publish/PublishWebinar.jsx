@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { addWebinar } from '../../utils/dataManager'
+import React, { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { addWebinar, getResourceById, updateWebinar } from '../../utils/dataManager'
 import { uploadFile } from '../../utils/fileStorage'
 import { ensurePrivacyField, isPrivacyField } from '../../utils/downloadForm'
 import RichTextEditor from '../RichTextEditor'
@@ -9,8 +9,12 @@ import toast from 'react-hot-toast'
 const stripHtml = (html) => (html || '').replace(/<[^>]*>/g, '').trim()
 
 const PublishWebinar = () => {
+  const [searchParams] = useSearchParams()
+  const editId = searchParams.get('edit')
+  const isEditMode = Boolean(editId)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [footerContent, setFooterContent] = useState('')
   const [speakers, setSpeakers] = useState('')
   const [publishDate, setPublishDate] = useState('')
   const [webinarType, setWebinarType] = useState('upcoming')
@@ -24,7 +28,36 @@ const PublishWebinar = () => {
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState('')
   const [formKey, setFormKey] = useState(0)
+  const [existingResource, setExistingResource] = useState(null)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!isEditMode) return
+
+    const loadResource = async () => {
+      const resource = await getResourceById(editId)
+      if (!resource || resource.type !== 'webinar') {
+        toast.error('Webinar not found')
+        navigate('/explore')
+        return
+      }
+
+      setExistingResource(resource)
+      setTitle(resource.title || '')
+      setDescription(resource.description || '')
+      setFooterContent(resource.footerContent || '')
+      setSpeakers(Array.isArray(resource.speakers) ? resource.speakers.join(', ') : (resource.speakers || ''))
+      setPublishDate(resource.publishDate || '')
+      setWebinarType(resource.webinarType || 'upcoming')
+      setDatetime(resource.datetime || '')
+      setRegistrationLink(resource.registrationLink || '')
+      setRecordedLink(resource.recordedLink || '')
+      setFormFields(ensurePrivacyField(resource?.downloadForm?.fields || []))
+      setFormKey(k => k + 1)
+    }
+
+    loadResource()
+  }, [editId, isEditMode, navigate])
 
   const addField = () => {
     const newId = `field_${Date.now()}`
@@ -106,7 +139,7 @@ const PublishWebinar = () => {
     if (!stripHtml(description) || stripHtml(description).length < 20) e.description = 'Please add a short description (min 20 characters).'
     if (!speakers.trim()) e.speakers = 'Provide at least one speaker.'
     if (!publishDate) e.publishDate = 'Select a publish date.'
-    if (!coverImage) e.cover = 'Upload a cover image.'
+    if (!coverImage && !existingResource?.coverImageUrl) e.cover = 'Upload a cover image.'
     if (!datetime.trim()) e.datetime = 'Set the webinar date/time.'
     if (webinarType === 'upcoming') {
       if (!registrationLink.trim()) e.registrationLink = 'Provide a registration link.'
@@ -125,8 +158,10 @@ const PublishWebinar = () => {
 
     setSubmitting(true)
     try {
-      let coverImageUrl = null, coverImagePath = null
-      let logoUrl = null, logoPath = null
+      let coverImageUrl = existingResource?.coverImageUrl || null
+      let coverImagePath = existingResource?.coverImagePath || null
+      let logoUrl = existingResource?.logoUrl || null
+      let logoPath = existingResource?.logoPath || null
 
       if (coverImage) {
         const r = await uploadFile(coverImage, 'webinar/covers')
@@ -140,6 +175,7 @@ const PublishWebinar = () => {
       const payload = {
         title,
         description,
+        footerContent,
         speakers: speakers.split(',').map(s => s.trim()).filter(Boolean),
         publishDate,
         webinarType,
@@ -155,24 +191,27 @@ const PublishWebinar = () => {
         }
       }
       // Save to Firestore
-      const result = await addWebinar(payload)
+      const result = isEditMode
+        ? await updateWebinar(editId, payload)
+        : await addWebinar(payload)
       if (result.success) {
-        toast.success('Webinar published successfully!')
-        setSuccess('Webinar published successfully.')
-        // Reset form
-        setTitle('')
-        setDescription('')
-        setSpeakers('')
-        setPublishDate('')
-        setDatetime('')
-        setRegistrationLink('')
-        setRecordedLink('')
-        setCoverImage(null)
-        setLogoImage(null)
-        setFormKey(k => k + 1)
+        toast.success(isEditMode ? 'Webinar updated successfully!' : 'Webinar published successfully!')
+        setSuccess(isEditMode ? 'Webinar updated successfully.' : 'Webinar published successfully.')
+        if (!isEditMode) {
+          setTitle('')
+          setDescription('')
+          setFooterContent('')
+          setSpeakers('')
+          setPublishDate('')
+          setDatetime('')
+          setRegistrationLink('')
+          setRecordedLink('')
+          setCoverImage(null)
+          setLogoImage(null)
+          setFormKey(k => k + 1)
+        }
         setSubmitting(false)
-        // Redirect after 2 seconds
-        setTimeout(() => navigate('/explore'), 2000)
+        setTimeout(() => navigate('/explore'), 1500)
       } else {
         throw new Error(result.error)
       }
@@ -189,7 +228,7 @@ const PublishWebinar = () => {
         <span className="inline-flex items-center rounded-full bg-primary-light px-4 py-1.5 text-xs md:text-sm font-semibold uppercase tracking-wide text-primary mb-4">
           Webinar
         </span>
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">Publish Webinar</h2>
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">{isEditMode ? 'Update Webinar' : 'Publish Webinar'}</h2>
         <p className="text-base md:text-lg text-gray-600 dark:text-gray-300 mt-3 max-w-2xl mx-auto">Provide webinar details: live time or recorded replay, speakers, registration link and optional replay upload.</p>
       </div>
 
@@ -205,9 +244,16 @@ const PublishWebinar = () => {
         <div>
           <label className="block text-sm font-medium text-gray-700">Description *</label>
           <div className="mt-2">
-            <RichTextEditor key={formKey} onChange={setDescription} placeholder="Short description and key takeaways" hasError={!!errors.description} />
+            <RichTextEditor key={`description_${formKey}_${editId || 'new'}`} onChange={setDescription} initialValue={description} placeholder="Short description and key takeaways" hasError={!!errors.description} />
           </div>
           {errors.description && <div className="text-red-600 text-sm mt-1">{errors.description}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Footer Content</label>
+          <div className="mt-2">
+            <RichTextEditor key={`footer_${formKey}_${editId || 'new'}`} onChange={setFooterContent} initialValue={footerContent} placeholder="Add footer content that should appear at bottom of detail page" hasError={false} />
+          </div>
         </div>
 
         <div>
@@ -447,7 +493,7 @@ const PublishWebinar = () => {
 
         <div className="flex items-center justify-between">
           <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 bg-primary text-black px-5 py-2 rounded-full font-medium hover:scale-[1.02] transition">
-            {submitting ? 'Publishing...' : 'Publish Webinar'}
+            {submitting ? (isEditMode ? 'Updating...' : 'Publishing...') : (isEditMode ? 'Update Webinar' : 'Publish Webinar')}
           </button>
           <button type="button" onClick={() => navigate(-1)} className="text-sm text-gray-600 hover:underline">Cancel</button>
         </div>

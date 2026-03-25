@@ -2,14 +2,16 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
-import { addLeadSubmission, getResourceById } from '../utils/dataManager'
+import { addLeadSubmission, deleteResource, getResourceById } from '../utils/dataManager'
 import { generateDownloadPDF, downloadResourceFile, redirectToWebinar } from '../utils/pdfGenerator'
 import { ensurePrivacyField } from '../utils/downloadForm'
 import assets from '../assets/assets'
+import { useAuth } from '../context/AuthContext'
 
 const ResourceDetail = () => {
   const { resourceId } = useParams()
   const navigate = useNavigate()
+  const { isAuth, user, loading } = useAuth()
   const [resource, setResource] = useState(null)
   const [coverImageUrl, setCoverImageUrl] = useState(null)
   const [logoImageUrl, setLogoImageUrl] = useState(null)
@@ -182,6 +184,26 @@ const ResourceDetail = () => {
     }
   }
 
+  const handleEdit = () => {
+    if (!resource?.id || !resource?.type) return
+    navigate(`/publish/${resource.type}?edit=${resource.id}`)
+  }
+
+  const handleDelete = async () => {
+    if (!resource?.id) return
+    const isConfirmed = window.confirm('Delete this resource permanently?')
+    if (!isConfirmed) return
+
+    const result = await deleteResource(resource.id)
+    if (!result.success) {
+      toast.error(result.error || 'Failed to delete resource')
+      return
+    }
+
+    toast.success('Resource deleted successfully')
+    navigate('/explore')
+  }
+
   if (!resource) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -206,6 +228,24 @@ const ResourceDetail = () => {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {!loading && isAuth && !!user && (
+          <div className="mb-5 flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={handleEdit}
+              className="inline-flex items-center rounded-md border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/10 transition"
+            >
+              Update Resource
+            </button>
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="inline-flex items-center rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 transition"
+            >
+              Remove Resource
+            </button>
+          </div>
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
           {/* Left: Resource Details */}
           <motion.div
@@ -486,11 +526,10 @@ const ResourceDetail = () => {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
-            className="mt-10 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-6"
+            className="mt-10 border-t-2 border-black bg-gray-100 px-4 py-3 sm:px-6"
           >
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Footer Content</h3>
             <div
-              className="rich-text-content text-base text-gray-700 dark:text-gray-300 leading-relaxed"
+              className="footer-strip-content rich-text-content text-[13px] text-gray-800"
               dangerouslySetInnerHTML={{ __html: resource.footerContent }}
             />
           </motion.div>

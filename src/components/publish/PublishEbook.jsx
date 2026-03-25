@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { addEbook } from '../../utils/dataManager'
+import React, { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { addEbook, getResourceById, updateEbook } from '../../utils/dataManager'
 import { uploadFile } from '../../utils/fileStorage'
 import { ensurePrivacyField, isPrivacyField } from '../../utils/downloadForm'
 import RichTextEditor from '../RichTextEditor'
@@ -9,8 +9,12 @@ import toast from 'react-hot-toast'
 const stripHtml = (html) => (html || '').replace(/<[^>]*>/g, '').trim()
 
 const PublishEbook = () => {
+  const [searchParams] = useSearchParams()
+  const editId = searchParams.get('edit')
+  const isEditMode = Boolean(editId)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [footerContent, setFooterContent] = useState('')
   const [authors, setAuthors] = useState('')
   const [publishDate, setPublishDate] = useState('')
   const [coverFile, setCoverFile] = useState(null)
@@ -21,7 +25,32 @@ const PublishEbook = () => {
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState('')
   const [formKey, setFormKey] = useState(0)
+  const [existingResource, setExistingResource] = useState(null)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!isEditMode) return
+
+    const loadResource = async () => {
+      const resource = await getResourceById(editId)
+      if (!resource || resource.type !== 'ebook') {
+        toast.error('EBook not found')
+        navigate('/explore')
+        return
+      }
+
+      setExistingResource(resource)
+      setTitle(resource.title || '')
+      setDescription(resource.description || '')
+      setFooterContent(resource.footerContent || '')
+      setAuthors(Array.isArray(resource.authors) ? resource.authors.join(', ') : (resource.authors || ''))
+      setPublishDate(resource.publishDate || '')
+      setFormFields(ensurePrivacyField(resource?.downloadForm?.fields || []))
+      setFormKey(k => k + 1)
+    }
+
+    loadResource()
+  }, [editId, isEditMode, navigate])
 
   const addField = () => {
     const newId = `field_${Date.now()}`
@@ -114,8 +143,8 @@ const PublishEbook = () => {
     if (!stripHtml(description) || stripHtml(description).length < 20) e.description = 'Description should be at least 20 characters.'
     if (!authors.trim()) e.authors = 'Provide at least one author.'
     if (!publishDate) e.publishDate = 'Select a publish date.'
-    if (!coverFile) e.cover = 'Upload a cover image.'
-    if (!ebookFile) e.ebook = 'Upload the eBook file (PDF or EPUB).'
+    if (!coverFile && !existingResource?.coverImageUrl) e.cover = 'Upload a cover image.'
+    if (!ebookFile && !existingResource?.ebookUrl) e.ebook = 'Upload the eBook file (PDF or EPUB).'
     return e
   }
 
@@ -129,9 +158,13 @@ const PublishEbook = () => {
     setSubmitting(true)
     try {
       // Upload files to Supabase Storage
-      let coverImageUrl = null, coverImagePath = null
-      let logoUrl = null, logoPath = null
-      let ebookUrl = null, ebookPath = null
+      let coverImageUrl = existingResource?.coverImageUrl || null
+      let coverImagePath = existingResource?.coverImagePath || null
+      let logoUrl = existingResource?.logoUrl || null
+      let logoPath = existingResource?.logoPath || null
+      let ebookUrl = existingResource?.ebookUrl || null
+      let ebookPath = existingResource?.ebookPath || null
+      let ebookFileName = existingResource?.ebookFileName || null
 
       if (coverFile) {
         const r = await uploadFile(coverFile, 'ebook/covers')
@@ -144,16 +177,18 @@ const PublishEbook = () => {
       if (ebookFile) {
         const r = await uploadFile(ebookFile, 'ebook/pdfs')
         ebookUrl = r.url; ebookPath = r.path
+        ebookFileName = ebookFile.name
       }
 
       const payload = {
         title,
         description,
+        footerContent,
         authors: authors.split(',').map(a => a.trim()).filter(Boolean),
         publishDate,
         coverImageUrl,
         coverImagePath,
-        ebookFileName: ebookFile ? ebookFile.name : null,
+        ebookFileName,
         ebookUrl,
         ebookPath,
         logoUrl,
@@ -163,22 +198,25 @@ const PublishEbook = () => {
         }
       }
       // Save metadata to Firestore
-      const result = await addEbook(payload)
+      const result = isEditMode
+        ? await updateEbook(editId, payload)
+        : await addEbook(payload)
       if (result.success) {
-        toast.success('EBook published successfully!')
-        setSuccess('EBook published with files saved.')
-        // Reset form
-        setTitle('')
-        setDescription('')
-        setAuthors('')
-        setPublishDate('')
-        setCoverFile(null)
-        setLogoFile(null)
-        setEbookFile(null)
-        setFormKey(k => k + 1)
+        toast.success(isEditMode ? 'EBook updated successfully!' : 'EBook published successfully!')
+        setSuccess(isEditMode ? 'EBook updated successfully.' : 'EBook published with files saved.')
+        if (!isEditMode) {
+          setTitle('')
+          setDescription('')
+          setFooterContent('')
+          setAuthors('')
+          setPublishDate('')
+          setCoverFile(null)
+          setLogoFile(null)
+          setEbookFile(null)
+          setFormKey(k => k + 1)
+        }
         setSubmitting(false)
-        // Redirect after 2 seconds
-        setTimeout(() => navigate('/explore'), 2000)
+        setTimeout(() => navigate('/explore'), 1500)
       } else {
         throw new Error(result.error)
       }
@@ -195,7 +233,7 @@ const PublishEbook = () => {
         <span className="inline-flex items-center rounded-full bg-primary-light px-4 py-1.5 text-xs md:text-sm font-semibold uppercase tracking-wide text-primary mb-4">
           Ebook
         </span>
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">Publish EBook</h2>
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">{isEditMode ? 'Update EBook' : 'Publish EBook'}</h2>
         <p className="text-base md:text-lg text-gray-600 dark:text-gray-300 mt-3 max-w-2xl mx-auto">Create an eBook entry with cover image, author, file upload, and short description for listings.</p>
       </div>
 
@@ -211,9 +249,16 @@ const PublishEbook = () => {
         <div>
           <label className="block text-sm font-medium text-gray-700">Short Description *</label>
           <div className="mt-2">
-            <RichTextEditor key={formKey} onChange={setDescription} placeholder="Short description for listings" hasError={!!errors.description} />
+            <RichTextEditor key={`description_${formKey}_${editId || 'new'}`} onChange={setDescription} initialValue={description} placeholder="Short description for listings" hasError={!!errors.description} />
           </div>
           {errors.description && <div className="text-red-600 text-sm mt-1">{errors.description}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Footer Content</label>
+          <div className="mt-2">
+            <RichTextEditor key={`footer_${formKey}_${editId || 'new'}`} onChange={setFooterContent} initialValue={footerContent} placeholder="Add footer content that should appear at bottom of detail page" hasError={false} />
+          </div>
         </div>
 
         <div>
@@ -415,7 +460,7 @@ const PublishEbook = () => {
 
         <div className="flex items-center justify-between">
           <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 bg-primary text-black px-5 py-2 rounded-full font-medium hover:scale-[1.02] transition">
-            {submitting ? 'Publishing...' : 'Publish EBook'}
+            {submitting ? (isEditMode ? 'Updating...' : 'Publishing...') : (isEditMode ? 'Update EBook' : 'Publish EBook')}
           </button>
           <button type="button" onClick={() => navigate(-1)} className="text-sm text-gray-600 hover:underline">Cancel</button>
         </div>

@@ -1,6 +1,6 @@
-import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { addReport } from '../../utils/dataManager'
+import React, { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { addReport, getResourceById, updateReport } from '../../utils/dataManager'
 import { uploadFile } from '../../utils/fileStorage'
 import { ensurePrivacyField, isPrivacyField } from '../../utils/downloadForm'
 import RichTextEditor from '../RichTextEditor'
@@ -9,8 +9,12 @@ import toast from 'react-hot-toast'
 const stripHtml = (html) => (html || '').replace(/<[^>]*>/g, '').trim()
 
 const PublishReport = () => {
+  const [searchParams] = useSearchParams()
+  const editId = searchParams.get('edit')
+  const isEditMode = Boolean(editId)
   const [title, setTitle] = useState('')
   const [summary, setSummary] = useState('')
+  const [footerContent, setFooterContent] = useState('')
   const [authors, setAuthors] = useState('')
   const [publishDate, setPublishDate] = useState('')
   const [coverImage, setCoverImage] = useState(null)
@@ -21,7 +25,32 @@ const PublishReport = () => {
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState('')
   const [formKey, setFormKey] = useState(0)
+  const [existingResource, setExistingResource] = useState(null)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!isEditMode) return
+
+    const loadResource = async () => {
+      const resource = await getResourceById(editId)
+      if (!resource || resource.type !== 'report') {
+        toast.error('Report not found')
+        navigate('/explore')
+        return
+      }
+
+      setExistingResource(resource)
+      setTitle(resource.title || '')
+      setSummary(resource.summary || '')
+      setFooterContent(resource.footerContent || '')
+      setAuthors(Array.isArray(resource.authors) ? resource.authors.join(', ') : (resource.authors || ''))
+      setPublishDate(resource.publishDate || '')
+      setFormFields(ensurePrivacyField(resource?.downloadForm?.fields || []))
+      setFormKey(k => k + 1)
+    }
+
+    loadResource()
+  }, [editId, isEditMode, navigate])
 
   const addField = () => {
     const newId = `field_${Date.now()}`
@@ -114,8 +143,8 @@ const PublishReport = () => {
     if (!stripHtml(summary) || stripHtml(summary).length < 30) e.summary = 'Summary should be at least 30 characters.'
     if (!authors.trim()) e.authors = 'Provide at least one author.'
     if (!publishDate) e.publishDate = 'Select a publish date.'
-    if (!coverImage) e.image = 'Upload a cover image.'
-    if (!pdfFile) e.pdf = 'Upload the report PDF.'
+    if (!coverImage && !existingResource?.coverImageUrl) e.image = 'Upload a cover image.'
+    if (!pdfFile && !existingResource?.pdfUrl) e.pdf = 'Upload the report PDF.'
     return e
   }
 
@@ -129,9 +158,13 @@ const PublishReport = () => {
     setSubmitting(true)
     try {
       // Upload files to Supabase Storage
-      let coverImageUrl = null, coverImagePath = null
-      let logoUrl = null, logoPath = null
-      let pdfUrl = null, pdfPath = null
+      let coverImageUrl = existingResource?.coverImageUrl || null
+      let coverImagePath = existingResource?.coverImagePath || null
+      let logoUrl = existingResource?.logoUrl || null
+      let logoPath = existingResource?.logoPath || null
+      let pdfUrl = existingResource?.pdfUrl || null
+      let pdfPath = existingResource?.pdfPath || null
+      let pdfFileName = existingResource?.pdfFileName || null
 
       if (coverImage) {
         const r = await uploadFile(coverImage, 'report/covers')
@@ -144,16 +177,18 @@ const PublishReport = () => {
       if (pdfFile) {
         const r = await uploadFile(pdfFile, 'report/pdfs')
         pdfUrl = r.url; pdfPath = r.path
+        pdfFileName = pdfFile.name
       }
 
       const payload = {
         title,
         summary,
+        footerContent,
         authors: authors.split(',').map(a => a.trim()).filter(Boolean),
         publishDate,
         coverImageUrl,
         coverImagePath,
-        pdfFileName: pdfFile ? pdfFile.name : null,
+        pdfFileName,
         pdfUrl,
         pdfPath,
         logoUrl,
@@ -163,22 +198,25 @@ const PublishReport = () => {
         }
       }
       // Save metadata to Firestore
-      const result = await addReport(payload)
+      const result = isEditMode
+        ? await updateReport(editId, payload)
+        : await addReport(payload)
       if (result.success) {
-        toast.success('Report published successfully!')
-        setSuccess('Report published with files saved.')
-        // Reset form
-        setTitle('')
-        setSummary('')
-        setAuthors('')
-        setPublishDate('')
-        setCoverImage(null)
-        setLogoImage(null)
-        setPdfFile(null)
-        setFormKey(k => k + 1)
+        toast.success(isEditMode ? 'Report updated successfully!' : 'Report published successfully!')
+        setSuccess(isEditMode ? 'Report updated successfully.' : 'Report published with files saved.')
+        if (!isEditMode) {
+          setTitle('')
+          setSummary('')
+          setFooterContent('')
+          setAuthors('')
+          setPublishDate('')
+          setCoverImage(null)
+          setLogoImage(null)
+          setPdfFile(null)
+          setFormKey(k => k + 1)
+        }
         setSubmitting(false)
-        // Redirect after 2 seconds
-        setTimeout(() => navigate('/explore'), 2000)
+        setTimeout(() => navigate('/explore'), 1500)
       } else {
         throw new Error(result.error)
       }
@@ -195,7 +233,7 @@ const PublishReport = () => {
         <span className="inline-flex items-center rounded-full bg-primary-light px-4 py-1.5 text-xs md:text-sm font-semibold uppercase tracking-wide text-primary mb-4">
           Report
         </span>
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">Publish Report</h2>
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">{isEditMode ? 'Update Report' : 'Publish Report'}</h2>
         <p className="text-base md:text-lg text-gray-600 dark:text-gray-300 mt-3 max-w-2xl mx-auto">Provide the report details, attach the PDF, and include data sources and recommended actions for readers.</p>
       </div>
 
@@ -211,9 +249,16 @@ const PublishReport = () => {
         <div>
           <label className="block text-sm font-medium text-gray-700">Executive Summary *</label>
           <div className="mt-2">
-            <RichTextEditor key={formKey} onChange={setSummary} placeholder="Brief summary and key findings" hasError={!!errors.summary} />
+            <RichTextEditor key={`summary_${formKey}_${editId || 'new'}`} onChange={setSummary} initialValue={summary} placeholder="Brief summary and key findings" hasError={!!errors.summary} />
           </div>
           {errors.summary && <div className="text-red-600 text-sm mt-1">{errors.summary}</div>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700">Footer Content</label>
+          <div className="mt-2">
+            <RichTextEditor key={`footer_${formKey}_${editId || 'new'}`} onChange={setFooterContent} initialValue={footerContent} placeholder="Add footer content that should appear at bottom of detail page" hasError={false} />
+          </div>
         </div>
 
         <div>
@@ -417,7 +462,7 @@ const PublishReport = () => {
 
         <div className="flex items-center justify-between">
           <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 bg-primary text-black px-5 py-2 rounded-full font-medium hover:scale-[1.02] transition">
-            {submitting ? 'Publishing...' : 'Publish Report'}
+            {submitting ? (isEditMode ? 'Updating...' : 'Publishing...') : (isEditMode ? 'Update Report' : 'Publish Report')}
           </button>
           <button type="button" onClick={() => navigate(-1)} className="text-sm text-gray-600 hover:underline">Cancel</button>
         </div>

@@ -27,6 +27,7 @@ import ProtectedRoutes from './utils/ProtectedRoutes'
 import LatestResources from './components/LatestResources'
 import Unsubscribe from './components/Unsubscribe'
 import DoNotSellMyData from './components/DoNotSellMyData'
+import ViewerInbox from './components/ViewerInbox'
 
 const getInitialTheme = () => {
   const saved = localStorage.getItem('theme')
@@ -111,6 +112,7 @@ const AppLayout = () => {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           <Route path="/do-not-sell-my-data" element={<DoNotSellMyData />} />
+          <Route path="/viewer-inbox" element={<ProtectedRoutes><ViewerInbox /></ProtectedRoutes>} />
         </Routes>
         {!isResourceDetailPage && (
           <Footer theme={theme} onContactClick={() => setIsContactModalOpen(true)} />

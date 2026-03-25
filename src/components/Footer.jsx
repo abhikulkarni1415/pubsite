@@ -1,9 +1,48 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import assets from "../assets/assets";
 import { motion } from "framer-motion";
+import toast from "react-hot-toast";
+import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+import { db } from "../firebase/config";
 
 const Footer = ({ theme, onContactClick }) => {
+  const [subscribeEmail, setSubscribeEmail] = useState("");
+  const [submittingSubscribe, setSubmittingSubscribe] = useState(false);
+
+  const handleSubscribe = async (event) => {
+    event.preventDefault();
+    if (submittingSubscribe) return;
+
+    const email = subscribeEmail.trim();
+    if (!email) {
+      toast.error("Please enter your email");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      toast.error("Please enter a valid email");
+      return;
+    }
+
+    try {
+      setSubmittingSubscribe(true);
+      await addDoc(collection(db, "newsletter_subscriptions"), {
+        email,
+        source: "footer",
+        timestamp: serverTimestamp(),
+      });
+      toast.success("Subscribed successfully");
+      setSubscribeEmail("");
+    } catch (error) {
+      console.error("Failed to subscribe", error);
+      toast.error("Could not subscribe right now. Please try again.");
+    } finally {
+      setSubmittingSubscribe(false);
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 50 }}
@@ -134,17 +173,20 @@ const Footer = ({ theme, onContactClick }) => {
             {/* Newsletter — inline, no box */}
             <div className="mt-6">
               <h4 className="text-sm font-bold text-gray-900 dark:text-white mb-2">Our Newsletter</h4>
-              <form className="flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600">
+              <form onSubmit={handleSubscribe} className="flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600">
                 <input
                   type="email"
                   placeholder="Enter email here.."
+                  value={subscribeEmail}
+                  onChange={(event) => setSubscribeEmail(event.target.value)}
                   className="flex-1 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 outline-none min-w-0"
                 />
                 <button
-                  type="button"
+                  type="submit"
+                  disabled={submittingSubscribe}
                   className="px-4 py-2 bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap"
                 >
-                  Subscribe
+                  {submittingSubscribe ? "Saving..." : "Subscribe"}
                 </button>
               </form>
             </div>

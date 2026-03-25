@@ -162,6 +162,22 @@ const Navbar = ({ onContactClick, theme, setTheme }) => {
             </NavLink>
           )}
 
+          {isAuth && (
+            <NavLink
+              onClick={() => setSidebarOpen(false)}
+              to="/viewer-inbox"
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
+                  isActive
+                    ? "text-primary bg-primary/8 font-semibold"
+                    : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800"
+                }`
+              }
+            >
+              Viewer Inbox
+            </NavLink>
+          )}
+
           {/* Asset Type section */}
           <div className="mt-4 mb-1">
             <p className="px-3 text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-1">
@@ -247,6 +263,16 @@ const Navbar = ({ onContactClick, theme, setTheme }) => {
               }
             >
               Add Resources
+            </NavLink>
+          )}
+          {isAuth && (
+            <NavLink
+              to="/viewer-inbox"
+              className={({ isActive }) =>
+                `${navHoverClass} transition-colors ${isActive ? navActiveClass : ""}`
+              }
+            >
+              Viewer Inbox
             </NavLink>
           )}
           {/* Asset Type dropdown */}

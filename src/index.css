@@ -817,3 +817,26 @@ textarea.input-field {
 .rich-text-content ul ul ul {
   list-style-type: square;
 }
+
+/* Compact footer strip presentation used on resource details */
+.footer-strip-content {
+  line-height: 1.5;
+}
+
+.footer-strip-content p {
+  display: inline;
+  margin: 0;
+}
+
+.footer-strip-content p + p::before {
+  content: " ";
+}
+
+.footer-strip-content a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.footer-strip-content a:hover {
+  text-decoration: underline;
+}

@@ -11,6 +11,7 @@ import {
   getDocs,
   getDoc,
   deleteDoc,
+  updateDoc,
   doc,
   query,
   where,
@@ -47,6 +48,24 @@ export const addWhitepaper = (data) => addResource({ ...data, type: 'whitepaper'
 export const addReport = (data) => addResource({ ...data, type: 'report' })
 export const addEbook = (data) => addResource({ ...data, type: 'ebook' })
 export const addWebinar = (data) => addResource({ ...data, type: 'webinar' })
+
+const updateResource = async (id, data) => {
+  try {
+    await updateDoc(doc(db, COL, id), {
+      ...data,
+      updatedAt: serverTimestamp()
+    })
+    return { success: true, id }
+  } catch (error) {
+    console.error('Error updating resource:', error)
+    return { success: false, error: error.message }
+  }
+}
+
+export const updateWhitepaper = (id, data) => updateResource(id, { ...data, type: 'whitepaper' })
+export const updateReport = (id, data) => updateResource(id, { ...data, type: 'report' })
+export const updateEbook = (id, data) => updateResource(id, { ...data, type: 'ebook' })
+export const updateWebinar = (id, data) => updateResource(id, { ...data, type: 'webinar' })
 
 export const getAllPublishedContent = async () => {
   try {

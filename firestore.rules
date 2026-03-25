@@ -59,6 +59,54 @@ service cloud.firestore {
       allow read, update, delete: if isAuthenticated();
     }
 
+    // ── newsletter_subscriptions collection ─────────────────────────────────
+    //  • Anyone can subscribe
+    //  • Authenticated users can review/manage submissions
+    match /newsletter_subscriptions/{subscriptionId} {
+      allow create: if request.resource.data.keys().hasAll(['email', 'timestamp'])
+          && request.resource.data.email is string
+          && request.resource.data.email.size() > 3
+          && request.resource.data.email.size() <= 320;
+
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    // ── unsubscribe_requests collection ─────────────────────────────────────
+    //  • Anyone can submit unsubscribe requests
+    //  • Authenticated users can review/manage submissions
+    match /unsubscribe_requests/{requestId} {
+      allow create: if request.resource.data.keys().hasAll(['email', 'reason', 'timestamp'])
+          && request.resource.data.email is string
+          && request.resource.data.reason is string;
+
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    // ── privacy_data_requests collection ────────────────────────────────────
+    //  • Anyone can submit data/privacy requests
+    //  • Authenticated users can review/manage submissions
+    match /privacy_data_requests/{requestId} {
+      allow create: if request.resource.data.keys().hasAll(['firstName', 'lastName', 'businessEmail', 'requestDetails', 'timestamp'])
+          && request.resource.data.firstName is string
+          && request.resource.data.lastName is string
+          && request.resource.data.businessEmail is string
+          && request.resource.data.requestDetails is string;
+
+      allow read, update, delete: if isAuthenticated();
+    }
+
+    // ── contacts collection ─────────────────────────────────────────────────
+    //  • Anyone can submit contact-us forms
+    //  • Authenticated users can review/manage submissions
+    match /contacts/{contactId} {
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'mobile', 'timestamp'])
+          && request.resource.data.name is string
+          && request.resource.data.email is string
+          && request.resource.data.mobile is string;
+
+      allow read, update, delete: if isAuthenticated();
+    }
+
     // ── Deny everything else ─────────────────────────────────────────────────
     match /{document=**} {
       allow read, write: if false;

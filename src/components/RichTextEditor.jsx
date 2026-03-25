@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
@@ -22,17 +22,24 @@ const Divider = () => (
   <span className="inline-block w-px h-5 bg-gray-300 dark:bg-gray-600 self-center mx-0.5" />
 )
 
-const RichTextEditor = ({ onChange, placeholder, hasError }) => {
+const RichTextEditor = ({ onChange, placeholder, hasError, initialValue = '' }) => {
   const editor = useEditor({
     extensions: [
       StarterKit,
       Placeholder.configure({ placeholder: placeholder || 'Start typing...' }),
     ],
-    content: '',
+    content: initialValue || '',
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML())
     },
   })
+
+  useEffect(() => {
+    if (!editor) return
+    if ((initialValue || '') !== editor.getHTML()) {
+      editor.commands.setContent(initialValue || '', false)
+    }
+  }, [editor, initialValue])
 
   if (!editor) return null
 
