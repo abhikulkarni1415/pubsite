@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
-import { addLeadSubmission, deleteResource, getResourceById } from '../utils/dataManager'
+import { deleteResource, getResourceById } from '../utils/dataManager'
 import { generateDownloadPDF, downloadResourceFile, redirectToWebinar } from '../utils/pdfGenerator'
 import { ensurePrivacyField } from '../utils/downloadForm'
 import { formatPublishDate } from '../utils/timeFormatter'
@@ -167,17 +167,6 @@ const ResourceDetail = () => {
     }
 
     try {
-      // Persist lead capture before delivery
-      const emailField = formFields.find(f => f.type === 'email')
-      const leadEmail = emailField ? formData[emailField.id] : ''
-      await addLeadSubmission({
-        resourceId: resource.id,
-        resourceType: resource.type,
-        resourceTitle: resource.title,
-        email: String(leadEmail || ''),
-        data: formData
-      })
-
       // Download or redirect based on resource type
       if (['whitepaper', 'ebook', 'report'].includes(resource.type)) {
         await downloadResourceFile(resource)
