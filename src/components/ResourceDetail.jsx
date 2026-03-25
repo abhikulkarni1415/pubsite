@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
-import { deleteResource, getResourceById } from '../utils/dataManager'
 import { generateDownloadPDF, downloadResourceFile, redirectToWebinar } from '../utils/pdfGenerator'
 import { ensurePrivacyField } from '../utils/downloadForm'
 import { formatPublishDate } from '../utils/timeFormatter'
@@ -54,6 +53,7 @@ const ResourceDetail = () => {
   // Fetch resource data from Firestore
   useEffect(() => {
     const load = async () => {
+      const { getResourceById } = await import('../utils/dataManager')
       const found = await getResourceById(resourceId)
       if (found) {
         setResource(found)
@@ -197,6 +197,7 @@ const ResourceDetail = () => {
     const isConfirmed = window.confirm('Delete this resource permanently?')
     if (!isConfirmed) return
 
+    const { deleteResource } = await import('../utils/dataManager')
     const result = await deleteResource(resource.id)
     if (!result.success) {
       toast.error(result.error || 'Failed to delete resource')
@@ -220,14 +221,37 @@ const ResourceDetail = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
-      {/* Full-width top logo bar — no box, just a bottom border */}
-      <div className="w-full border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-6 py-3 flex items-center justify-between">
-        <Link to="/" className="inline-flex items-center">
-          <img src={assets.LeadWisdomLogo} alt="B2BReports" className="h-10 w-auto" />
-        </Link>
-        {logoImageUrl ? (
-          <img src={logoImageUrl} alt="Resource Logo" className="h-10 w-auto object-contain" />
-        ) : null}
+      <div className="w-full border-b border-gray-200 dark:border-gray-700 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <Link
+            to="/"
+            className="inline-flex max-w-[230px] items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-800/80 sm:max-w-[320px] sm:px-4"
+          >
+            <div className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
+              Published By
+            </div>
+            <div className="hidden h-8 w-px bg-gray-200 dark:bg-gray-700 sm:block" />
+            <img
+              src={assets.LeadWisdomLogo}
+              alt="B2BReports"
+              className="max-h-11 w-auto max-w-[150px] object-contain sm:max-w-[220px]"
+            />
+          </Link>
+          {logoImageUrl ? (
+            <div className="inline-flex max-w-[210px] items-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-3 py-2 shadow-sm dark:border-gray-700 dark:bg-gray-800/80 sm:max-w-[280px] sm:px-4">
+              <div className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">
+                Featured Partner
+              </div>
+              <div className="hidden h-8 w-px bg-gray-200 dark:bg-gray-700 sm:block" />
+              <img
+                src={logoImageUrl}
+                alt="Resource Logo"
+                className="max-h-10 w-auto max-w-[120px] object-contain sm:max-w-[170px]"
+                loading="lazy"
+              />
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

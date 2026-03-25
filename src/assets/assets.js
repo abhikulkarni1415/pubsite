@@ -1,10 +1,7 @@
 import logo from './logo.svg'
 import arrow_icon from './arrow_icon.svg'
 import group_profile from './group_profile.png'
-import bgImage1 from './bgImage1.png'
-import bgImage2 from './bgImage2.png'
-import hero_img from './hero_img.png'
-import hero_video from './hero_video.mp4'
+import hero_video from './hero_video_optimized.mp4'
 import microsoft_logo from './microsoft_logo.png'
 import ads_icon from './ads_icon.svg'
 import content_icon from './content_icon.svg'
@@ -49,9 +46,6 @@ const assets = {
   logo,
   arrow_icon,
   group_profile,
-  bgImage1,
-  bgImage2,
-  hero_img,
   hero_video,
   ads_icon,
   content_icon,

@@ -1,33 +1,30 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
-import TrustedBy from './components/TrustedBy'
-import Services from './components/Services'
-import Reviews from './components/Reviews'
-import Statistics from './components/Statistics'
-import ContactUs from './components/ContactUs'
-import About from './components/About'
-import Login from './components/Login'
 import { Toaster } from 'react-hot-toast'
-import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
-import ExplorePage from './components/ExplorePage'
-import ExploreAll from './components/ExploreAll'
-import AssetsPage from './components/AssetsPage'
-import ResourceDetail from './components/ResourceDetail'
-import AddBlog from './components/AddBlog'
-import PrivacyPolicy from './components/PrivacyPolicy'
-import PublishWhitepaper from './components/publish/PublishWhitepaper'
-import PublishWebinar from './components/publish/PublishWebinar'
-import PublishReport from './components/publish/PublishReport'
-import PublishEbook from './components/publish/PublishEbook'
 import ProtectedRoutes from './utils/ProtectedRoutes'
-import LatestResources from './components/LatestResources'
-import Unsubscribe from './components/Unsubscribe'
-import DoNotSellMyData from './components/DoNotSellMyData'
-import ViewerInbox from './components/ViewerInbox'
+
+const ExplorePage = lazy(() => import('./components/ExplorePage'))
+const ContactUs = lazy(() => import('./components/ContactUs'))
+const Footer = lazy(() => import('./components/Footer'))
+const ExploreAll = lazy(() => import('./components/ExploreAll'))
+const AssetsPage = lazy(() => import('./components/AssetsPage'))
+const ResourceDetail = lazy(() => import('./components/ResourceDetail'))
+const AddBlog = lazy(() => import('./components/AddBlog'))
+const PrivacyPolicy = lazy(() => import('./components/PrivacyPolicy'))
+const PublishWhitepaper = lazy(() => import('./components/publish/PublishWhitepaper'))
+const PublishWebinar = lazy(() => import('./components/publish/PublishWebinar'))
+const PublishReport = lazy(() => import('./components/publish/PublishReport'))
+const PublishEbook = lazy(() => import('./components/publish/PublishEbook'))
+const LatestResources = lazy(() => import('./components/LatestResources'))
+const Unsubscribe = lazy(() => import('./components/Unsubscribe'))
+const DoNotSellMyData = lazy(() => import('./components/DoNotSellMyData'))
+const ViewerInbox = lazy(() => import('./components/ViewerInbox'))
+const About = lazy(() => import('./components/About'))
+const Login = lazy(() => import('./components/Login'))
 
 const getInitialTheme = () => {
   const saved = localStorage.getItem('theme')
@@ -41,6 +38,7 @@ const getInitialTheme = () => {
 const AppLayout = () => {
   const [theme, setTheme] = useState(getInitialTheme)
   const [isContactModalOpen, setIsContactModalOpen] = useState(false)
+  const [showCustomCursor, setShowCustomCursor] = useState(false)
   const location = useLocation()
   const isResourceDetailPage = location.pathname.startsWith('/resource/')
 
@@ -80,12 +78,36 @@ const AppLayout = () => {
   const position = useRef({x: 0, y: 0})
 
   useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    const syncCursorMode = () => {
+      setShowCustomCursor(mediaQuery.matches && !prefersReducedMotion.matches)
+    }
+
+    syncCursorMode()
+    mediaQuery.addEventListener('change', syncCursorMode)
+    prefersReducedMotion.addEventListener('change', syncCursorMode)
+
+    return () => {
+      mediaQuery.removeEventListener('change', syncCursorMode)
+      prefersReducedMotion.removeEventListener('change', syncCursorMode)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!showCustomCursor) return undefined
+
     const handelMouseMove = (e) => {
       mouse.current.x = e.clientX
       mouse.current.y = e.clientY
     }
 
     document.addEventListener('mousemove', handelMouseMove)
+
+    let rafId
 
     const animate = () => {
       position.current.x += (mouse.current.x - position.current.x) * 0.1
@@ -95,14 +117,16 @@ const AppLayout = () => {
         dotRef.current.style.transform = `translate3D(${mouse.current.x -6}px, ${mouse.current.y -6}px, 0)`
         outlineRef.current.style.transform = `translate3D(${position.current.x -20}px, ${position.current.y -20}px, 0)`
       }
-      requestAnimationFrame(animate)
+      rafId = requestAnimationFrame(animate)
     }
-    animate()
+
+    rafId = requestAnimationFrame(animate)
 
     return() => {
       document.removeEventListener('mousemove', handelMouseMove)
+      cancelAnimationFrame(rafId)
     }
-  },[])
+  }, [showCustomCursor])
 
   return (
     <div className={`relative bg-gray-50 dark:bg-gray-950 transition-colors overflow-hidden${!isResourceDetailPage ? ' site-content' : ''}`}>
@@ -118,39 +142,56 @@ const AppLayout = () => {
               <Services />
               <Reviews />
               <Statistics /> */}
-              <LatestResources />
-              <ExplorePage />
+              <Suspense fallback={null}>
+                <LatestResources />
+                <ExplorePage />
+              </Suspense>
             </>
           } />
-          <Route path="/about" element={<About />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="add-blog" element={<ProtectedRoutes><AddBlog /></ProtectedRoutes>} />
-          <Route path="/publish/whitepaper" element={<ProtectedRoutes><PublishWhitepaper /></ProtectedRoutes>} />
-          <Route path="/publish/webinar" element={<ProtectedRoutes><PublishWebinar /></ProtectedRoutes>} />
-          <Route path="/publish/report" element={<ProtectedRoutes><PublishReport /></ProtectedRoutes>} />
-          <Route path="/publish/ebook" element={<ProtectedRoutes><PublishEbook /></ProtectedRoutes>} />
-          <Route path="/explore" element={<ExploreAll />} />
-          <Route path="/assets/:assetType" element={<AssetsPage />} />
-          <Route path="/resource/:resourceId" element={<ResourceDetail />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-          <Route path="/unsubscribe" element={<Unsubscribe />} />
-          <Route path="/do-not-sell-my-data" element={<DoNotSellMyData />} />
-          <Route path="/viewer-inbox" element={<ProtectedRoutes><ViewerInbox /></ProtectedRoutes>} />
+          <Route path="/about" element={<Suspense fallback={null}><About /></Suspense>} />
+          <Route path="/login" element={<Suspense fallback={null}><Login /></Suspense>} />
+          <Route path="add-blog" element={<Suspense fallback={null}><ProtectedRoutes><AddBlog /></ProtectedRoutes></Suspense>} />
+          <Route path="/publish/whitepaper" element={<Suspense fallback={null}><ProtectedRoutes><PublishWhitepaper /></ProtectedRoutes></Suspense>} />
+          <Route path="/publish/webinar" element={<Suspense fallback={null}><ProtectedRoutes><PublishWebinar /></ProtectedRoutes></Suspense>} />
+          <Route path="/publish/report" element={<Suspense fallback={null}><ProtectedRoutes><PublishReport /></ProtectedRoutes></Suspense>} />
+          <Route path="/publish/ebook" element={<Suspense fallback={null}><ProtectedRoutes><PublishEbook /></ProtectedRoutes></Suspense>} />
+          <Route path="/explore" element={<Suspense fallback={null}><ExploreAll /></Suspense>} />
+          <Route path="/assets/:assetType" element={<Suspense fallback={null}><AssetsPage /></Suspense>} />
+          <Route path="/resource/:resourceId" element={<Suspense fallback={null}><ResourceDetail /></Suspense>} />
+          <Route path="/privacy-policy" element={<Suspense fallback={null}><PrivacyPolicy /></Suspense>} />
+          <Route path="/unsubscribe" element={<Suspense fallback={null}><Unsubscribe /></Suspense>} />
+          <Route path="/do-not-sell-my-data" element={<Suspense fallback={null}><DoNotSellMyData /></Suspense>} />
+          <Route path="/viewer-inbox" element={<Suspense fallback={null}><ProtectedRoutes><ViewerInbox /></ProtectedRoutes></Suspense>} />
         </Routes>
         {!isResourceDetailPage && (
-          <Footer />
+          <Suspense fallback={null}>
+            <Footer />
+          </Suspense>
         )}
         <ScrollToTop />
         
         {/* Contact Modal */}
-        <ContactUs isOpen={isContactModalOpen} onClose={() => setIsContactModalOpen(false)} />
+        {isContactModalOpen && (
+          <Suspense fallback={null}>
+            <ContactUs isOpen={isContactModalOpen} onClose={() => setIsContactModalOpen(false)} />
+          </Suspense>
+        )}
 
         {/* Custom Cursor Ring */}
-        <div ref={outlineRef} className="fixed top-0 left-0 h-10 w-10 rounded-full border border-primary pointer-events-none z-[9999" 
-        style={{transition: 'transform 0.1s ease-out'}}>
-        </div>
-        {/* Custom Cursor Dot */}
-        <div ref={dotRef}  className="fixed top-0 left-0 h-3 w-3 rounded-full bg-primary pointer-events-none z-[9999]"></div>
+        {showCustomCursor && (
+          <>
+            <div
+              ref={outlineRef}
+              className="custom-cursor custom-cursor-outline fixed top-0 left-0 h-10 w-10 rounded-full border border-primary pointer-events-none z-[9999]"
+              style={{ transition: 'transform 0.1s ease-out' }}
+            />
+            {/* Custom Cursor Dot */}
+            <div
+              ref={dotRef}
+              className="custom-cursor custom-cursor-dot fixed top-0 left-0 h-3 w-3 rounded-full bg-primary pointer-events-none z-[9999]"
+            />
+          </>
+        )}
       </div>
     )
   }

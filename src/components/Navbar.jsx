@@ -79,28 +79,37 @@ const Navbar = ({ onContactClick, theme, setTheme }) => {
       <div className="container-custom">
         <div className="flex justify-between items-center h-18">
           {/* Logo */}
-          <Link to="/" className="flex items-center flex-shrink-0">
-            <img src={assets.LeadWisdomLogo} alt="B2BReports" className="h-10" />
+          <Link to="/" className="flex items-center flex-shrink-0 min-w-0">
+            <img
+              src={assets.LeadWisdomLogo}
+              alt="B2BReports"
+              className="max-h-11 w-auto max-w-[150px] object-contain sm:max-w-[220px]"
+            />
           </Link>
 
       {/* Mobile Overlay */}
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 sm:hidden"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       {/* Mobile Drawer */}
       <div
-        className={`fixed top-0 right-0 h-screen w-72 z-50 transform transition-transform duration-300 sm:hidden
+        id="mobile-nav-drawer"
+        className={`fixed top-0 right-0 h-screen w-72 z-50 transform transition-transform duration-300 lg:hidden
   ${sidebarOpen ? "translate-x-0" : "translate-x-full"}
   bg-white dark:bg-gray-900 shadow-2xl`}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700/60">
-          <img src={assets.LeadWisdomLogo} alt="B2BReports" className="w-28" />
+          <img
+            src={assets.LeadWisdomLogo}
+            alt="B2BReports"
+            className="max-h-10 w-auto max-w-[170px] object-contain"
+          />
           <button
             onClick={() => setSidebarOpen(false)}
             className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
@@ -371,6 +380,27 @@ const Navbar = ({ onContactClick, theme, setTheme }) => {
             </Link>
           )}
         </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          className="inline-flex items-center justify-center rounded-full p-2 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors lg:hidden"
+          aria-label="Open menu"
+          aria-expanded={sidebarOpen}
+          aria-controls="mobile-nav-drawer"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
 
       </div>
         </div>
