@@ -83,7 +83,7 @@ const AssetsPage = () => {
         className="text-center mb-12"
       >
         <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white tracking-tight">
-          <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+          <span className="text-primary">
             {labelMap[normalizedType] || 'Resources'}
           </span>
         </h2>

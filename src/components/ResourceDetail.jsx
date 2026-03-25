@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { addLeadSubmission, deleteResource, getResourceById } from '../utils/dataManager'
 import { generateDownloadPDF, downloadResourceFile, redirectToWebinar } from '../utils/pdfGenerator'
 import { ensurePrivacyField } from '../utils/downloadForm'
+import { formatPublishDate } from '../utils/timeFormatter'
 import assets from '../assets/assets'
 import { useAuth } from '../context/AuthContext'
 
@@ -73,7 +74,8 @@ const ResourceDetail = () => {
     const resourceFields = resource?.downloadForm?.fields || []
 
     if (resource.type === 'webinar') {
-      return resourceFields
+      if (!resourceFields.length) return []
+      return ensurePrivacyField(resourceFields)
     }
 
     if (resourceFields.length) {
@@ -280,6 +282,11 @@ const ResourceDetail = () => {
                 <h1 className="text-2xl md:text-[2rem] font-bold text-gray-900 dark:text-white leading-tight">
                   {resource.title}
                 </h1>
+                {resource.publishDate && (
+                  <p className="mt-2 text-sm font-medium text-gray-500 dark:text-gray-400">
+                    Published: {formatPublishDate(resource.publishDate)}
+                  </p>
+                )}
               </div>
 
               {/* Resource Info */}
@@ -358,7 +365,7 @@ const ResourceDetail = () => {
               {!submitted ? (
                 <>
                   <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-1.5 leading-tight">
-                    {resource.type === 'webinar' ? 'Join Webinar' : `Download the ${resource.type === 'whitepaper' ? 'white paper' : 'resource'}`}
+                    {resource?.downloadForm?.heading?.trim() || (resource.type === 'webinar' ? 'Join Webinar' : `Download the ${resource.type === 'whitepaper' ? 'white paper' : 'resource'}`)}
                   </h2>
                   <p className="text-xs text-gray-600 dark:text-gray-400 mb-4">
                     {resource.type === 'webinar' 
@@ -368,7 +375,7 @@ const ResourceDetail = () => {
                       : 'Fill your details to download'}
                   </p>
 
-                  {resource.type === 'webinar' ? (
+                  {resource.type === 'webinar' && formFields.length === 0 ? (
                     <button
                       onClick={handleDownload}
                       className="w-full bg-primary hover:bg-primary-hover text-white text-sm font-semibold py-2 px-4 rounded-md transition flex items-center justify-center gap-2"
@@ -382,7 +389,7 @@ const ResourceDetail = () => {
                     <form onSubmit={handleDownload} className="space-y-3">
                       {formFields.map(field => (
                         <div key={field.id}>
-                          {field.type !== 'checkbox' && field.type !== 'radio' && (
+                          {field.type !== 'checkbox' && field.type !== 'radio' && field.type !== 'dropdown' && (
                             <>
                               <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                                 {field.label}{field.required ? ' *' : ''}
@@ -440,6 +447,29 @@ const ResourceDetail = () => {
                             </div>
                           )}
 
+                          {field.type === 'dropdown' && (
+                            <div>
+                              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                {field.label}{field.required ? ' *' : ''}
+                              </label>
+                              <select
+                                name={field.id}
+                                value={formData[field.id] || ''}
+                                onChange={handleInputChange}
+                                className={`w-full px-3 py-2 text-sm rounded-md border transition ${
+                                  errors[field.id]
+                                    ? 'border-red-500 bg-red-50 dark:bg-red-900/10'
+                                    : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-700'
+                                } text-gray-900 dark:text-white focus:outline-none focus:border-primary`}
+                              >
+                                <option value="">Select an option</option>
+                                {(field.options || []).map(option => (
+                                  <option key={option} value={option}>{option}</option>
+                                ))}
+                              </select>
+                            </div>
+                          )}
+
                           {field.type === 'checkbox' && (
                             <label className="flex items-start gap-2 text-xs text-gray-700 dark:text-gray-300">
                               <input
@@ -476,7 +506,9 @@ const ResourceDetail = () => {
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
-                        Download Now
+                        {resource.type === 'webinar'
+                          ? (resource.webinarType === 'upcoming' ? 'Register Now' : 'Watch Now')
+                          : 'Download Now'}
                       </button>
                     </form>
                   )}

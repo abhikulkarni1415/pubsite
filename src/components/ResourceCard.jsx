@@ -1,6 +1,6 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { getResourceTypeIcon, getResourceTypeLabel } from '../utils/timeFormatter'
+import { getResourceTypeIcon, getResourceTypeLabel, formatPublishDate } from '../utils/timeFormatter'
 import work_fitness_app from '../assets/work_fitness_app.png'
 
 const ResourceCard = ({ card, imageSrc, onClick, variants }) => {
@@ -96,6 +96,12 @@ const ResourceCard = ({ card, imageSrc, onClick, variants }) => {
         >
           {contentText}
         </p>
+
+        {card?.publishDate && (
+          <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">
+            Published: {formatPublishDate(card.publishDate)}
+          </p>
+        )}
 
         <div className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
           <span>View Details</span>

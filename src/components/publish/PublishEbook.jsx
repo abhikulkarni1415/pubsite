@@ -20,6 +20,7 @@ const PublishEbook = () => {
   const [coverFile, setCoverFile] = useState(null)
   const [logoFile, setLogoFile] = useState(null)
   const [ebookFile, setEbookFile] = useState(null)
+  const [downloadFormHeading, setDownloadFormHeading] = useState('Download Now')
   const [formFields, setFormFields] = useState(() => ensurePrivacyField([]))
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
@@ -45,6 +46,7 @@ const PublishEbook = () => {
       setFooterContent(resource.footerContent || '')
       setAuthors(Array.isArray(resource.authors) ? resource.authors.join(', ') : (resource.authors || ''))
       setPublishDate(resource.publishDate || '')
+      setDownloadFormHeading(resource?.downloadForm?.heading || 'Download Now')
       setFormFields(ensurePrivacyField(resource?.downloadForm?.fields || []))
       setFormKey(k => k + 1)
     }
@@ -194,6 +196,7 @@ const PublishEbook = () => {
         logoUrl,
         logoPath,
         downloadForm: {
+          heading: downloadFormHeading.trim() || 'Download Now',
           fields: ensurePrivacyField(formFields)
         }
       }
@@ -213,6 +216,7 @@ const PublishEbook = () => {
           setCoverFile(null)
           setLogoFile(null)
           setEbookFile(null)
+          setDownloadFormHeading('Download Now')
           setFormKey(k => k + 1)
         }
         setSubmitting(false)
@@ -317,6 +321,16 @@ const PublishEbook = () => {
         </div>
         
         <div className="border-t border-gray-200 pt-6">
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700">Download Form Heading</label>
+            <input
+              value={downloadFormHeading}
+              onChange={(e) => setDownloadFormHeading(e.target.value)}
+              className="mt-2 block w-full border border-gray-200 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+              placeholder="Download Now"
+            />
+          </div>
+
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-lg font-semibold text-gray-900">Download Form Fields</h3>
@@ -358,11 +372,12 @@ const PublishEbook = () => {
                       <option value="textarea">Textarea</option>
                       <option value="checkbox">Checkbox</option>
                       <option value="radio">Radio</option>
+                      <option value="dropdown">Dropdown</option>
                     </select>
                   </div>
                 </div>
 
-                {field.type !== 'checkbox' && field.type !== 'radio' && (
+                {field.type !== 'checkbox' && field.type !== 'radio' && field.type !== 'dropdown' && (
                   <div className="mt-4">
                     <label className="block text-sm font-medium text-gray-700">Placeholder</label>
                     <input
@@ -374,7 +389,7 @@ const PublishEbook = () => {
                   </div>
                 )}
 
-                {field.type === 'radio' && (
+                {(field.type === 'radio' || field.type === 'dropdown') && (
                   <div className="mt-4">
                     <label className="block text-sm font-medium text-gray-700">Options</label>
                     <div className="mt-2 space-y-2">

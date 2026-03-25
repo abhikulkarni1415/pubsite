@@ -60,16 +60,13 @@ const Footer = ({ theme, onContactClick }) => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
-            className="space-y-5 flex-shrink-0"
+            className="flex-shrink-0"
           >
             <img
-              src={assets.LeadWisdomLogo}
+              src={assets.salesbie_logo}
               alt="B2BReports Logo"
-              className="h-10"
+              className="h-20"
             />
-            <p className="text-base text-gray-600 dark:text-gray-400 max-w-xs leading-relaxed">
-              B2BReports is led by seasoned professionals with over 18 years of combined experience across Sales, Marketing, Sales Operations, and executing high-performing Demand &amp; Lead Generation programs.
-            </p>
           </motion.div>
 
           {/* Middle Section - Quick Links */}

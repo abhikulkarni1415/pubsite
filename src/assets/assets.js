@@ -31,6 +31,7 @@ import nokia_logo from './logos/nokia_logo.png'
 import pluralsight_logo from './logos/pluralsight_logo.png'
 import tenable_logo from './logos/tenable_logo.png'
 import detego_logo from './logos/detego_logo.png'
+import salesbie_logo from './salesbie.png'
 
 export const company_logos = [
   microsoft_logo,
@@ -68,7 +69,9 @@ const assets = {
   menu_icon_dark,
   sun_icon,
   moon_icon,
-  LeadWisdomLogo
+  LeadWisdomLogo,
+  salesbie_logo
+
 }
 
 export default assets

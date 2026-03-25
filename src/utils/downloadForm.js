@@ -29,9 +29,8 @@ export const ensurePrivacyField = (fields = []) => {
     isPrivacyField(field) ? normalizePrivacyField(field) : field
   ))
 
-  if (normalized.some(isPrivacyField)) {
-    return normalized
-  }
+  const nonPrivacy = normalized.filter((field) => !isPrivacyField(field))
+  const privacyField = normalized.find(isPrivacyField)
 
-  return [...normalized, { ...DEFAULT_PRIVACY_FIELD }]
+  return [...nonPrivacy, privacyField || { ...DEFAULT_PRIVACY_FIELD }]
 }
