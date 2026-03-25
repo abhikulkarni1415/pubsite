@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import assets from "../assets/assets";
+import techreportsLogo from "../assets/techreports.png";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
@@ -72,20 +72,20 @@ const Footer = () => {
       className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700"
     >
       {/* Footer Main Content */}
-      <div className="container-custom pt-12 pb-6">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-10 lg:gap-12 mb-8">
+      <div className="container-custom pt-8 pb-4 md:pt-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-7 md:gap-8 xl:gap-10 mb-6">
           {/* Brand Section - Left */}
           <motion.div
             initial={{ opacity: 0, y: -30 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
-            className="flex-shrink-0 space-y-5"
+            className="flex-shrink-0 space-y-4"
           >
             <img
-              src={assets.salesbie_logo}
-              alt="B2BReports Logo"
-              className="h-20"
+              src={techreportsLogo}
+              alt="TechReports Logo"
+              className="h-14 md:h-16 w-auto object-contain"
             />
 
             <div>
@@ -93,19 +93,19 @@ const Footer = () => {
                 Our Address
               </h3>
               <h4 className="font-semibold text-gray-900 dark:text-white text-base mb-2">
-                INDIA (HQ):
+                INDIA:
               </h4>
               <p className="text-base text-gray-600 dark:text-gray-400 leading-relaxed">
-                A7, 4th Floor, Srushti, Baner Rd,<br />
-                Baner, Pune, Maharashtra 411045
+                45/3, Mahatma Gandhi Rd,<br />
+                Bengaluru, Karnataka 560025
               </p>
               <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
-                <span className="font-semibold">Phone:</span> +91-880-555-1680
+                <span className="font-semibold">Phone:</span> +91-817-787-7738
               </p>
               <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
                 <span className="font-semibold">Email:</span>{" "}
-                <a href="mailto:contact@salesbie.co" className="text-primary hover:underline">
-                  contact@salesbie.co
+                <a href="mailto:infot@leadwisdoms.com" className="text-primary hover:underline">
+                  infot@leadwisdoms.com
                 </a>
               </p>
             </div>
@@ -117,9 +117,9 @@ const Footer = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.25 }}
             viewport={{ once: true }}
-            className="lg:pl-6"
+            className="xl:pl-4"
           >
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-5">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
               Asset Types
             </h3>
             <ul className="space-y-3 text-base text-gray-600 dark:text-gray-400">
@@ -152,19 +152,19 @@ const Footer = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
             viewport={{ once: true }}
-            className="lg:pl-6 min-w-0 text-center"
+            className="xl:pl-4 min-w-0"
           >
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-5">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
               Latest Resources
             </h3>
             {latestResources.length > 0 ? (
               <ul className="space-y-3 text-base text-gray-600 dark:text-gray-400">
                 {latestResources.map((resource) => (
-                  <li key={resource.id} className="flex justify-center">
+                  <li key={resource.id}>
                     <button
                       type="button"
                       onClick={() => window.open(`/resource/${resource.id}`, "_blank", "noopener,noreferrer")}
-                      className="block max-w-[260px] text-center hover:text-primary transition leading-relaxed whitespace-normal break-words"
+                      className="block max-w-[260px] text-left hover:text-primary transition leading-relaxed whitespace-normal break-words"
                     >
                       {getFirstThreeWords(resource.title || "Untitled Resource")}
                     </button>
@@ -184,8 +184,8 @@ const Footer = () => {
             viewport={{ once: true }}
             className="flex-shrink-0"
           >
-            <div className="mt-6">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-5">Our Newsletter</h3>
+            <div className="mt-2 md:mt-4">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Our Newsletter</h3>
               <form onSubmit={handleSubscribe} className="flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600">
                 <input
                   type="email"
@@ -215,7 +215,7 @@ const Footer = () => {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.4 }}
         viewport={{ once: true }}
-        className="py-5 text-center text-sm text-gray-600 dark:text-gray-400"
+        className="py-4 text-center text-sm text-gray-600 dark:text-gray-400"
       >
         <p className="font-medium text-gray-700 dark:text-gray-300">
           &copy; All Rights Reserved. Copyright {new Date().getFullYear()}{' '}

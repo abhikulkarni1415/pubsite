@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import { generateDownloadPDF, downloadResourceFile, redirectToWebinar } from '../utils/pdfGenerator'
 import { ensurePrivacyField } from '../utils/downloadForm'
 import { formatPublishDate } from '../utils/timeFormatter'
-import assets from '../assets/assets'
+import techreportsLogo from '../assets/techreports.png'
 import { useAuth } from '../context/AuthContext'
 
 const ResourceDetail = () => {
@@ -232,8 +232,8 @@ const ResourceDetail = () => {
             </div>
             <div className="hidden h-8 w-px bg-gray-200 dark:bg-gray-700 sm:block" />
             <img
-              src={assets.LeadWisdomLogo}
-              alt="B2BReports"
+              src={techreportsLogo}
+              alt="TechReports"
               className="max-h-11 w-auto max-w-[150px] object-contain sm:max-w-[220px]"
             />
           </Link>

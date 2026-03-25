@@ -45,7 +45,7 @@ Download Date:          ${new Date().toLocaleString()}
 
 ────────────────────────────────────────────────────────────────────────────────
 
-Thank you for downloading from salesbie.co Solutions!
+Thank you for downloading from leadwisdoms Solutions!
 
 For more resources, visit: https://b2breports.example.com
 

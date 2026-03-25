@@ -35,6 +35,35 @@ const getInitialTheme = () => {
   return 'light'
 }
 
+const setFaviconLinks = (href) => {
+  const head = document.head
+
+  head
+    .querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]')
+    .forEach((node) => node.remove())
+
+  const iconLink = document.createElement('link')
+  iconLink.id = 'app-favicon'
+  iconLink.rel = 'icon'
+  iconLink.type = 'image/x-icon'
+  iconLink.href = href
+
+  const shortcutIconLink = document.createElement('link')
+  shortcutIconLink.id = 'app-shortcut-favicon'
+  shortcutIconLink.rel = 'shortcut icon'
+  shortcutIconLink.type = 'image/x-icon'
+  shortcutIconLink.href = href
+
+  const appleTouchIconLink = document.createElement('link')
+  appleTouchIconLink.id = 'app-apple-touch-icon'
+  appleTouchIconLink.rel = 'apple-touch-icon'
+  appleTouchIconLink.href = href
+
+  head.appendChild(iconLink)
+  head.appendChild(shortcutIconLink)
+  head.appendChild(appleTouchIconLink)
+}
+
 const AppLayout = () => {
   const [theme, setTheme] = useState(getInitialTheme)
   const [isContactModalOpen, setIsContactModalOpen] = useState(false)
@@ -53,21 +82,8 @@ const AppLayout = () => {
 
   useEffect(() => {
     const isResourceRoute = location.pathname.startsWith('/resource/')
-    const href = isResourceRoute ? '/resource-favicon.ico?v=resource' : '/favicon-b2breports.svg?v=main'
-    const type = isResourceRoute ? 'image/x-icon' : 'image/svg+xml'
-
-    const iconLink = document.getElementById('app-favicon')
-    const shortcutIconLink = document.getElementById('app-shortcut-favicon')
-
-    if (iconLink) {
-      iconLink.setAttribute('href', href)
-      iconLink.setAttribute('type', type)
-    }
-
-    if (shortcutIconLink) {
-      shortcutIconLink.setAttribute('href', href)
-      shortcutIconLink.setAttribute('type', type)
-    }
+    const href = isResourceRoute ? '/resource-favicon.ico?v=resource' : '/favicon.ico?v=main'
+    setFaviconLinks(href)
   }, [location.pathname])
 
   const dotRef = useRef(null)

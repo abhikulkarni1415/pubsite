@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import assets from "../assets/assets";
+import techreportsLogo from "../assets/techreports.png";
 import { motion } from "framer-motion";
 import { useAuth } from '../context/AuthContext';
 import ThemeToggleBtn from './ThemeToggleBtn';
@@ -81,8 +81,8 @@ const Navbar = ({ onContactClick, theme, setTheme }) => {
           {/* Logo */}
           <Link to="/" className="flex items-center flex-shrink-0 min-w-0">
             <img
-              src={assets.LeadWisdomLogo}
-              alt="B2BReports"
+              src={techreportsLogo}
+              alt="TechReports"
               className="max-h-11 w-auto max-w-[150px] object-contain sm:max-w-[220px]"
             />
           </Link>
@@ -106,8 +106,8 @@ const Navbar = ({ onContactClick, theme, setTheme }) => {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700/60">
           <img
-            src={assets.LeadWisdomLogo}
-            alt="B2BReports"
+            src={techreportsLogo}
+            alt="TechReports"
             className="max-h-10 w-auto max-w-[170px] object-contain"
           />
           <button

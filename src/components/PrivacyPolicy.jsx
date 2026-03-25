@@ -27,8 +27,8 @@ const PrivacyPolicy = () => {
 <div class="aem-Grid aem-Grid--12 aem-Grid--default--12 ">
 <div class="text aem-GridColumn aem-GridColumn--default--12">
 <div id="text-9870f80a2c" class="cmp-text">
-<p>Thank you for choosing to be part of our community at salesbie.co, doing business as salesbie.co ("<strong>salesbie.co</strong>", "<strong>we</strong>", "<strong>us</strong>", "<strong>our</strong>"). We are committed to protecting your personal information and your right to privacy. If you have any questions or concerns about this privacy notice, or our practices with regards to your personal information, please contact us at contact@salesbie.co.</p>
-<p>When you visit our website&nbsp;<a href="https://salesbie.co/">https://salesbie.co/</a>&nbsp;(the "<strong>Website</strong>"), and more generally, use any of our services (the "<strong>Services</strong>", which include the Website), we appreciate that you are trusting us with your personal information. We take your privacy very seriously. In this privacy notice, we seek to explain to you in the clearest way possible what information we collect, how we use it and what rights you have in relation to it. We hope you take some time to read through it carefully, as it is important. If there are any terms in this privacy notice that you do not agree with, please discontinue use of our Services immediately.</p>
+<p>Thank you for choosing to be part of our community at leadwisdoms, doing business as leadwisdoms ("<strong>leadwisdoms</strong>", "<strong>we</strong>", "<strong>us</strong>", "<strong>our</strong>"). We are committed to protecting your personal information and your right to privacy. If you have any questions or concerns about this privacy notice, or our practices with regards to your personal information, please contact us at contact@leadwisdoms.</p>
+<p>When you visit our website&nbsp;<a href="https://leadwisdoms/">https://leadwisdoms/</a>&nbsp;(the "<strong>Website</strong>"), and more generally, use any of our services (the "<strong>Services</strong>", which include the Website), we appreciate that you are trusting us with your personal information. We take your privacy very seriously. In this privacy notice, we seek to explain to you in the clearest way possible what information we collect, how we use it and what rights you have in relation to it. We hope you take some time to read through it carefully, as it is important. If there are any terms in this privacy notice that you do not agree with, please discontinue use of our Services immediately.</p>
 <p>This privacy notice applies to all information collected through our Services (which, as described above, includes our Website), as well as, any related services, sales, marketing or events.</p>
 </div>
 </div>
@@ -40,20 +40,20 @@ const PrivacyPolicy = () => {
 <div class="text aem-GridColumn aem-GridColumn--default--12">
 <div id="text-f33996a2eb" class="cmp-text">
 <ul>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#infocollect">1. WHAT INFORMATION DO WE COLLECT?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#infouse">2. HOW DO WE USE YOUR INFORMATION?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#infoshare">3. WILL YOUR INFORMATION BE SHARED WITH ANYONE?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#cookies">4. DO WE USE COOKIES AND OTHER TRACKING TECHNOLOGIES?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#intltransfers">5. IS YOUR INFORMATION TRANSFERRED INTERNATIONALLY?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#inforetain">6. HOW LONG DO WE KEEP YOUR INFORMATION?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#infosafe">7. HOW DO WE KEEP YOUR INFORMATION SAFE?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#infominors">8. DO WE COLLECT INFORMATION FROM MINORS?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#privacyrights">9. WHAT ARE YOUR PRIVACY RIGHTS?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#DNT">10. CONTROLS FOR DO-NOT-TRACK FEATURES</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#caresidents">11. DO CALIFORNIA RESIDENTS HAVE SPECIFIC PRIVACY RIGHTS?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#policyupdates">12. DO WE MAKE UPDATES TO THIS NOTICE?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#contact">13. HOW CAN YOU CONTACT US ABOUT THIS NOTICE?</a></li>
-<li><a href="https://salesbie.co/privacy-policy/company/privacy#request">14. HOW CAN YOU REVIEW, UPDATE OR DELETE THE DATA WE COLLECT FROM YOU?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#infocollect">1. WHAT INFORMATION DO WE COLLECT?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#infouse">2. HOW DO WE USE YOUR INFORMATION?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#infoshare">3. WILL YOUR INFORMATION BE SHARED WITH ANYONE?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#cookies">4. DO WE USE COOKIES AND OTHER TRACKING TECHNOLOGIES?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#intltransfers">5. IS YOUR INFORMATION TRANSFERRED INTERNATIONALLY?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#inforetain">6. HOW LONG DO WE KEEP YOUR INFORMATION?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#infosafe">7. HOW DO WE KEEP YOUR INFORMATION SAFE?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#infominors">8. DO WE COLLECT INFORMATION FROM MINORS?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#privacyrights">9. WHAT ARE YOUR PRIVACY RIGHTS?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#DNT">10. CONTROLS FOR DO-NOT-TRACK FEATURES</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#caresidents">11. DO CALIFORNIA RESIDENTS HAVE SPECIFIC PRIVACY RIGHTS?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#policyupdates">12. DO WE MAKE UPDATES TO THIS NOTICE?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#contact">13. HOW CAN YOU CONTACT US ABOUT THIS NOTICE?</a></li>
+<li><a href="https://leadwisdoms/privacy-policy/company/privacy#request">14. HOW CAN YOU REVIEW, UPDATE OR DELETE THE DATA WE COLLECT FROM YOU?</a></li>
 </ul>
 </div>
 </div>
@@ -122,7 +122,7 @@ const PrivacyPolicy = () => {
 </ul>
 <div>&nbsp;</div>
 <ul>
-<li><span data-custom-class="body_text"><strong>To post testimonials.</strong>&nbsp;We post testimonials on our&nbsp;<span data-custom-class="body_text"><span data-custom-class="body_text">Website&nbsp;</span></span>that may contain personal information. Prior to posting a testimonial, we will obtain your consent to use your name and the content of the testimonial. If you wish to update, or delete your testimonial, please contact us at&nbsp;<span data-custom-class="body_text">contact@salesbie.co&nbsp;</span>and be sure to include your name, testimonial location, and contact information.</span></li>
+<li><span data-custom-class="body_text"><strong>To post testimonials.</strong>&nbsp;We post testimonials on our&nbsp;<span data-custom-class="body_text"><span data-custom-class="body_text">Website&nbsp;</span></span>that may contain personal information. Prior to posting a testimonial, we will obtain your consent to use your name and the content of the testimonial. If you wish to update, or delete your testimonial, please contact us at&nbsp;<span data-custom-class="body_text">contact@leadwisdoms&nbsp;</span>and be sure to include your name, testimonial location, and contact information.</span></li>
 </ul>
 <div>&nbsp;</div>
 <ul>
@@ -170,7 +170,7 @@ const PrivacyPolicy = () => {
 </ul>
 <div>&nbsp;</div>
 <ul>
-<li><span data-custom-class="body_text"><strong>To send you marketing and promotional communications.</strong>&nbsp;We and/or our third-party marketing partners may use the personal information you send to us for our marketing purposes, if this is in accordance with your marketing preferences. For example, when expressing an interest in obtaining information about us or our&nbsp;<span data-custom-class="body_text"><span data-custom-class="body_text">Website&nbsp;</span></span>, subscribing to marketing or otherwise contacting us, we will collect personal information from you. You can opt-out of our marketing emails at any time (see the "<a href="https://salesbie.co/privacy-policy/#privacyrights" data-custom-class="link">WHAT ARE YOUR PRIVACY RIGHTS</a>" below).</span></li>
+<li><span data-custom-class="body_text"><strong>To send you marketing and promotional communications.</strong>&nbsp;We and/or our third-party marketing partners may use the personal information you send to us for our marketing purposes, if this is in accordance with your marketing preferences. For example, when expressing an interest in obtaining information about us or our&nbsp;<span data-custom-class="body_text"><span data-custom-class="body_text">Website&nbsp;</span></span>, subscribing to marketing or otherwise contacting us, we will collect personal information from you. You can opt-out of our marketing emails at any time (see the "<a href="https://leadwisdoms/privacy-policy/#privacyrights" data-custom-class="link">WHAT ARE YOUR PRIVACY RIGHTS</a>" below).</span></li>
 </ul>
 <div>&nbsp;</div>
 <ul>
@@ -235,7 +235,7 @@ const PrivacyPolicy = () => {
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text"><strong><em>In Short:&nbsp;</em></strong><em>We may transfer, store, and process your information in countries other than your own.</em></span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">Our servers are located in&nbsp;<span data-custom-class="body_text">India&nbsp;</span>. If you are accessing our&nbsp;<span data-custom-class="body_text"><span data-custom-class="body_text"><span data-custom-class="body_text"><span data-custom-class="body_text">Website&nbsp;</span></span></span></span>from outside&nbsp;<span data-custom-class="body_text">India&nbsp;</span>, please be aware that your information may be transferred to, stored, and processed by us in our facilities and by those third parties with whom we may share your personal information (see "<a href="https://salesbie.co/privacy-policy/#infoshare" data-custom-class="link">WILL YOUR INFORMATION BE SHARED WITH ANYONE?</a>" above), in&nbsp;<span data-custom-class="body_text">United States&nbsp;,&nbsp;Asia&nbsp;,&nbsp;Canada&nbsp;,&nbsp;</span>and other countries.</span></div>
+<div><span data-custom-class="body_text">Our servers are located in&nbsp;<span data-custom-class="body_text">India&nbsp;</span>. If you are accessing our&nbsp;<span data-custom-class="body_text"><span data-custom-class="body_text"><span data-custom-class="body_text"><span data-custom-class="body_text">Website&nbsp;</span></span></span></span>from outside&nbsp;<span data-custom-class="body_text">India&nbsp;</span>, please be aware that your information may be transferred to, stored, and processed by us in our facilities and by those third parties with whom we may share your personal information (see "<a href="https://leadwisdoms/privacy-policy/#infoshare" data-custom-class="link">WILL YOUR INFORMATION BE SHARED WITH ANYONE?</a>" above), in&nbsp;<span data-custom-class="body_text">United States&nbsp;,&nbsp;Asia&nbsp;,&nbsp;Canada&nbsp;,&nbsp;</span>and other countries.</span></div>
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">If you are a resident in the European Economic Area, then these countries may not necessarily have data protection laws or other similar laws as comprehensive as those in your country. We will however take all necessary measures to protect your personal information in accordance with this privacy notice and applicable law.</span></div>
 <div>&nbsp;</div>
@@ -245,13 +245,13 @@ const PrivacyPolicy = () => {
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">EU-U.S. and Swiss-U.S.</span>&nbsp;<span data-custom-class="body_text">Privacy Shield Framework:</span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">salesbie.co&nbsp;complies with the&nbsp;EU-U.S. and Swiss-U.S.&nbsp;Privacy Shield Framework as set forth by the U.S. Department of Commerce regarding the collection, use, and retention of personal information transferred from&nbsp;the European Union, the United Kingdom and Switzerland&nbsp;to the United States and has certified its compliance with it. As such,&nbsp;salesbie.co&nbsp;is committed to subjecting all personal information received from&nbsp;European Union (EU) member countries, the United Kingdom and Switzerland&nbsp;in reliance on the Privacy Shield Framework, in accordance with the Privacy Shield Principles. To learn more about the Privacy Shield Framework, visit the&nbsp;<span data-custom-class="body_text"><a href="https://www.privacyshield.gov/list" target="_blank" rel="noopener noreferrer" data-custom-class="link">U.S. Department of Commerce&rsquo;s Privacy Shield List</a></span>.</span></div>
+<div><span data-custom-class="body_text">leadwisdoms&nbsp;complies with the&nbsp;EU-U.S. and Swiss-U.S.&nbsp;Privacy Shield Framework as set forth by the U.S. Department of Commerce regarding the collection, use, and retention of personal information transferred from&nbsp;the European Union, the United Kingdom and Switzerland&nbsp;to the United States and has certified its compliance with it. As such,&nbsp;leadwisdoms&nbsp;is committed to subjecting all personal information received from&nbsp;European Union (EU) member countries, the United Kingdom and Switzerland&nbsp;in reliance on the Privacy Shield Framework, in accordance with the Privacy Shield Principles. To learn more about the Privacy Shield Framework, visit the&nbsp;<span data-custom-class="body_text"><a href="https://www.privacyshield.gov/list" target="_blank" rel="noopener noreferrer" data-custom-class="link">U.S. Department of Commerce&rsquo;s Privacy Shield List</a></span>.</span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">salesbie.co&nbsp;is responsible for the processing of personal information it receives, under the Privacy Shield Framework, and subsequently transfers to a third party acting as an agent on its behalf.</span></div>
+<div><span data-custom-class="body_text">leadwisdoms&nbsp;is responsible for the processing of personal information it receives, under the Privacy Shield Framework, and subsequently transfers to a third party acting as an agent on its behalf.</span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">With respect to personal information received or transferred pursuant to the Privacy Shield Framework,&nbsp;salesbie.co&nbsp;is subject to the investigatory and enforcement powers of the U.S. Federal Trade Commission ("FTC"). In certain situations, we may be required to disclose personal information in response to lawful requests by public authorities, including to meet national security or law enforcement requirements.</span></div>
+<div><span data-custom-class="body_text">With respect to personal information received or transferred pursuant to the Privacy Shield Framework,&nbsp;leadwisdoms&nbsp;is subject to the investigatory and enforcement powers of the U.S. Federal Trade Commission ("FTC"). In certain situations, we may be required to disclose personal information in response to lawful requests by public authorities, including to meet national security or law enforcement requirements.</span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">EU, UK and Swiss&nbsp;customers may contact&nbsp;salesbie.co&nbsp;with questions or complaints concerning this notice at the following:&nbsp;</span><span data-custom-class="body_text"><span data-custom-class="body_text">contact@salesbie.co&nbsp;</span>.</span></div>
+<div><span data-custom-class="body_text">EU, UK and Swiss&nbsp;customers may contact&nbsp;leadwisdoms&nbsp;with questions or complaints concerning this notice at the following:&nbsp;</span><span data-custom-class="body_text"><span data-custom-class="body_text">contact@leadwisdoms&nbsp;</span>.</span></div>
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">Privacy Shield organizations must respond within 45 days of receiving a complaint.</span></div>
 <div>&nbsp;</div>
@@ -259,7 +259,7 @@ const PrivacyPolicy = () => {
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">If you are from&nbsp;the EU, UK or Switzerland&nbsp;, you have the right to request access to the personal information that we hold about you and request that we correct, amend, or delete it if it is inaccurate or processed in violation of the Privacy Shield. If you would like to exercise these rights, please write to us at the contact details provided below. We may request specific information from you to confirm your identity and we will respond to your request in accordance with the Privacy Shield Principles and applicable data protection laws.</span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">If you have not received a timely or satisfactory response from&nbsp;salesbie.co&nbsp;to your question or complaint, please contact the independent recourse mechanism listed below, and they will investigate and assist you free of charge.</span></div>
+<div><span data-custom-class="body_text">If you have not received a timely or satisfactory response from&nbsp;leadwisdoms&nbsp;to your question or complaint, please contact the independent recourse mechanism listed below, and they will investigate and assist you free of charge.</span></div>
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">An independent dispute resolution mechanism is operated by the&nbsp;<span data-custom-class="body_text">__________&nbsp;</span>. If the dispute concerned human resources personal information or information is obtained in connection to the employment relationship, we will cooperate with the competent&nbsp;EU, UK or Swiss&nbsp;data protection authorities and comply with the guidance of such authorities.</span></div>
 <div>&nbsp;</div>
@@ -271,7 +271,7 @@ const PrivacyPolicy = () => {
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">Binding Corporate Rules:</span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">These include, a set of Binding Corporate Rules ("BCRs") established and implemented by&nbsp;salesbie.co&nbsp;. Our BCRs have been recognized by EEA data protection authorities as providing an adequate level of protection to the personal information we process internationally. You can find a copy of our BCRs here:&nbsp;<span data-custom-class="body_text">__________&nbsp;.</span></span></div>
+<div><span data-custom-class="body_text">These include, a set of Binding Corporate Rules ("BCRs") established and implemented by&nbsp;leadwisdoms&nbsp;. Our BCRs have been recognized by EEA data protection authorities as providing an adequate level of protection to the personal information we process internationally. You can find a copy of our BCRs here:&nbsp;<span data-custom-class="body_text">__________&nbsp;.</span></span></div>
 <div>&nbsp;</div>
 <div id="inforetain"><span id="control"><strong><span data-custom-class="heading_1">6. HOW LONG DO WE KEEP YOUR INFORMATION?</span></strong></span></div>
 <div>&nbsp;</div>
@@ -291,13 +291,13 @@ const PrivacyPolicy = () => {
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text"><strong><em>In Short:</em></strong><em>&nbsp;We do not knowingly collect data from or market to children under 18 years of age.</em></span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">We do not knowingly solicit data from or market to children under 18 years of age. By using the&nbsp;<span data-custom-class="body_text"><span data-custom-class="body_text"><span data-custom-class="body_text">Website&nbsp;</span></span></span>, you represent that you are at least 18 or that you are the parent or guardian of such a minor and consent to such minor dependent&rsquo;s use of the&nbsp;<span data-custom-class="body_text"><span data-custom-class="body_text"><span data-custom-class="body_text">Website&nbsp;</span></span></span>. If we learn that personal information from users less than 18 years of age has been collected, we will deactivate the account and take reasonable measures to promptly delete such data from our records. If you become aware of any data we may have collected from children under age 18, please contact us at&nbsp;<span data-custom-class="body_text">contact@salesbie.co&nbsp;</span>.</span></div>
+<div><span data-custom-class="body_text">We do not knowingly solicit data from or market to children under 18 years of age. By using the&nbsp;<span data-custom-class="body_text"><span data-custom-class="body_text"><span data-custom-class="body_text">Website&nbsp;</span></span></span>, you represent that you are at least 18 or that you are the parent or guardian of such a minor and consent to such minor dependent&rsquo;s use of the&nbsp;<span data-custom-class="body_text"><span data-custom-class="body_text"><span data-custom-class="body_text">Website&nbsp;</span></span></span>. If we learn that personal information from users less than 18 years of age has been collected, we will deactivate the account and take reasonable measures to promptly delete such data from our records. If you become aware of any data we may have collected from children under age 18, please contact us at&nbsp;<span data-custom-class="body_text">contact@leadwisdoms&nbsp;</span>.</span></div>
 <div>&nbsp;</div>
 <div id="privacyrights"><span id="control"><strong><span data-custom-class="heading_1">9. WHAT ARE YOUR PRIVACY RIGHTS?</span></strong></span></div>
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text"><strong><em>In Short:</em></strong>&nbsp;<em>In some regions, such as the European Economic Area, you have rights that allow you greater access to and control over your personal information.&nbsp;You may review, change, or terminate your account at any time.</em></span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">In some regions (like the European Economic Area), you have certain rights under applicable data protection laws. These may include the right (i) to request access and obtain a copy of your personal information, (ii) to request rectification or erasure; (iii) to restrict the processing of your personal information; and (iv) if applicable, to data portability. In certain circumstances, you may also have the right to object to the processing of your personal information. To make such a request, please use the&nbsp;<a href="https://salesbie.co/privacy-policy/#contact" data-custom-class="link">contact details</a>&nbsp;provided below. We will consider and act upon any request in accordance with applicable data protection laws.</span></div>
+<div><span data-custom-class="body_text">In some regions (like the European Economic Area), you have certain rights under applicable data protection laws. These may include the right (i) to request access and obtain a copy of your personal information, (ii) to request rectification or erasure; (iii) to restrict the processing of your personal information; and (iv) if applicable, to data portability. In certain circumstances, you may also have the right to object to the processing of your personal information. To make such a request, please use the&nbsp;<a href="https://leadwisdoms/privacy-policy/#contact" data-custom-class="link">contact details</a>&nbsp;provided below. We will consider and act upon any request in accordance with applicable data protection laws.</span></div>
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">If we are relying on your consent to process your personal information, you have the right to withdraw your consent at any time. Please note however that this will not affect the lawfulness of the processing before its withdrawal, nor will it affect the processing of your personal information conducted in reliance on lawful processing grounds other than consent.</span></div>
 <div>&nbsp;</div>
@@ -505,7 +505,7 @@ const PrivacyPolicy = () => {
 <div><span data-custom-class="body_text"><strong>How do we use and share your personal information?</strong></span></div>
 <div>&nbsp;</div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">salesbie.co&nbsp;collects and shares your personal information through:</span></div>
+<div><span data-custom-class="body_text">leadwisdoms&nbsp;collects and shares your personal information through:</span></div>
 <ul>
 <li><span data-custom-class="body_text">Targeting cookies/Marketing cookies</span></li>
 </ul>
@@ -525,7 +525,7 @@ const PrivacyPolicy = () => {
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">You can opt out from the selling of your personal information by disabling cookies in Cookie Preference Settings and clicking on the Do Not Sell My Personal Information link on our homepage.</span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">You may contact us&nbsp;by email at&nbsp;</span><span data-custom-class="body_text">contact@salesbie.co&nbsp;,&nbsp;by calling toll-free at&nbsp;+91-957-990-4699&nbsp;,&nbsp;</span><span data-custom-class="body_text">or by referring to the contact details at the bottom of this document.</span></div>
+<div><span data-custom-class="body_text">You may contact us&nbsp;by email at&nbsp;</span><span data-custom-class="body_text">contact@leadwisdoms&nbsp;,&nbsp;by calling toll-free at&nbsp;+91-957-990-4699&nbsp;,&nbsp;</span><span data-custom-class="body_text">or by referring to the contact details at the bottom of this document.</span></div>
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">If you are using an authorized agent to exercise your right to opt-out we may deny a request if the authorized agent does not submit proof that they have been validly authorized to act on your behalf.</span></div>
 <div>&nbsp;</div>
@@ -537,7 +537,7 @@ const PrivacyPolicy = () => {
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">We may use your personal information for our own business purposes, such as for undertaking internal research for technological development and demonstration. This is not considered to be "selling" of your personal data.</span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">salesbie.co&nbsp;</span><span data-custom-class="body_text">has disclosed the following categories of personal information to third parties for a business or commercial purpose in the preceding twelve (12) months:</span>
+<div><span data-custom-class="body_text">leadwisdoms&nbsp;</span><span data-custom-class="body_text">has disclosed the following categories of personal information to third parties for a business or commercial purpose in the preceding twelve (12) months:</span>
 <p>&nbsp;</p>
 <p>&nbsp;</p>
 <ul>
@@ -549,9 +549,9 @@ const PrivacyPolicy = () => {
 <div>
 <div>
 <div>
-<div><span data-custom-class="body_text">The categories of third parties to whom we disclosed personal information for a business or commercial purpose can be found under "<a href="https://salesbie.co/privacy-policy/#whoshare" data-custom-class="link">WHO WILL YOUR INFORMATION BE SHARED WITH?</a><span data-custom-class="body_text">"</span>.</span></div>
+<div><span data-custom-class="body_text">The categories of third parties to whom we disclosed personal information for a business or commercial purpose can be found under "<a href="https://leadwisdoms/privacy-policy/#whoshare" data-custom-class="link">WHO WILL YOUR INFORMATION BE SHARED WITH?</a><span data-custom-class="body_text">"</span>.</span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">salesbie.co&nbsp;</span><span data-custom-class="body_text">has sold the following categories of personal information to third parties in the preceding twelve (12) months:</span>
+<div><span data-custom-class="body_text">leadwisdoms&nbsp;</span><span data-custom-class="body_text">has sold the following categories of personal information to third parties in the preceding twelve (12) months:</span>
 <div>&nbsp;</div>
 <ul>
 <li><span data-custom-class="body_text">Category B. Personal information, as defined in the California Customer Records law, such as your name, contact information, education, employment, employment history and financial information.</span></li>
@@ -623,7 +623,7 @@ const PrivacyPolicy = () => {
 <ul>
 <li><span data-custom-class="body_text">you may request to opt-out from future selling of your personal information to third parties. Upon receiving a request to opt-out, we will act upon the request as soon as feasibly possible, but no later than 15 days from the date of the request submission.</span></li>
 </ul>
-<div><span data-custom-class="body_text">To exercise these rights, you can contact us&nbsp;</span><span data-custom-class="body_text"><span data-custom-class="body_text">by email at&nbsp;contact@salesbie.co&nbsp;,&nbsp;by calling toll-free at&nbsp;+91-957-990-4699&nbsp;,&nbsp;</span></span><span data-custom-class="body_text">or by referring to the contact details at the bottom of this document. If you have a complaint about how we handle your data, we would like to hear from you.</span></div>
+<div><span data-custom-class="body_text">To exercise these rights, you can contact us&nbsp;</span><span data-custom-class="body_text"><span data-custom-class="body_text">by email at&nbsp;contact@leadwisdoms&nbsp;,&nbsp;by calling toll-free at&nbsp;+91-957-990-4699&nbsp;,&nbsp;</span></span><span data-custom-class="body_text">or by referring to the contact details at the bottom of this document. If you have a complaint about how we handle your data, we would like to hear from you.</span></div>
 <div>&nbsp;</div>
 <div id="policyupdates"><span id="control"><strong><span data-custom-class="heading_1">12. DO WE MAKE UPDATES TO THIS NOTICE?</span></strong></span></div>
 <div><em>&nbsp;</em></div>
@@ -633,9 +633,9 @@ const PrivacyPolicy = () => {
 <div>&nbsp;</div>
 <div id="contact"><span id="control"><strong><span data-custom-class="heading_1">13. HOW CAN YOU CONTACT US ABOUT THIS NOTICE?</span></strong></span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">If you have questions or comments about this notice, you may&nbsp;contact our Data Protection Officer (DPO),&nbsp;<span data-custom-class="body_text">Vijay Kumar&nbsp;</span>, by email at&nbsp;<span data-custom-class="body_text">contact@salesbie.co&nbsp;</span>,&nbsp;by phone at&nbsp;+91 8805551680&nbsp;,&nbsp;or by post to:</span></div>
+<div><span data-custom-class="body_text">If you have questions or comments about this notice, you may&nbsp;contact our Data Protection Officer (DPO),&nbsp;<span data-custom-class="body_text">Vijay Kumar&nbsp;</span>, by email at&nbsp;<span data-custom-class="body_text">contact@leadwisdoms&nbsp;</span>,&nbsp;by phone at&nbsp;+91 8805551680&nbsp;,&nbsp;or by post to:</span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text"><span data-custom-class="body_text">salesbie.co</span></span></div>
+<div><span data-custom-class="body_text"><span data-custom-class="body_text">leadwisdoms</span></span></div>
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">__________</span></div>
 <div><span data-custom-class="body_text">45/3, Mahatma Gandhi Rd, Bengaluru, Karnataka 560025&nbsp;<span data-custom-class="body_text">,</span></span></div>
