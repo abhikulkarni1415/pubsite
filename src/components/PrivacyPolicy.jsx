@@ -633,12 +633,14 @@ const PrivacyPolicy = () => {
 <div>&nbsp;</div>
 <div id="contact"><span id="control"><strong><span data-custom-class="heading_1">13. HOW CAN YOU CONTACT US ABOUT THIS NOTICE?</span></strong></span></div>
 <div>&nbsp;</div>
-<div><span data-custom-class="body_text">If you have questions or comments about this notice, you may&nbsp;contact our Data Protection Officer (DPO),&nbsp;<span data-custom-class="body_text">Vijay Kumar&nbsp;</span>, by email at&nbsp;<span data-custom-class="body_text">contact@salesbie.co&nbsp;</span>,&nbsp;by phone at&nbsp;+91 8805551680&nbsp;,&nbsp;or by post to:</span></div>
+<div><span data-custom-class="body_text">If you have questions or comments about this notice, you may&nbsp;contact our Data Protection Officer (DPO),&nbsp;<span data-custom-class="body_text">Vijay Kumar&nbsp;</span>, by email at&nbsp;<span data-custom-class="body_text">contact@salesbie.co&nbsp;</span>,&nbsp;by phone at&nbsp;+91 880-555-1680&nbsp;,&nbsp;or by post to:</span></div>
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text"><span data-custom-class="body_text">salesbie.co</span></span></div>
 <div>&nbsp;</div>
 <div><span data-custom-class="body_text">__________</span></div>
-<div><span data-custom-class="body_text">45/3, Mahatma Gandhi Rd, Bengaluru, Karnataka 560025&nbsp;<span data-custom-class="body_text">,</span></span></div>
+<div><span data-custom-class="body_text">Salesbie Marketing Pvt Ltd<br></br>
+A7, 4th Floor, Srushti, Baner Rd, <br></br>
+Baner, Pune, Maharashtra 411045&nbsp;<span data-custom-class="body_text">,</span></span></div>
 <div><span data-custom-class="body_text">India</span></div>
 <div>&nbsp;</div>
 <div id="request"><span id="control"><strong><span data-custom-class="heading_1">14. HOW CAN YOU REVIEW, UPDATE, OR DELETE THE DATA WE COLLECT FROM YOU?</span></strong></span></div>

@@ -72,8 +72,8 @@ const Footer = () => {
       className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700"
     >
       {/* Footer Main Content */}
-      <div className="container-custom pt-12 pb-6">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-10 lg:gap-12 mb-8">
+      <div className="container-custom py-7 md:py-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 md:gap-7 xl:gap-8 mb-5">
           {/* Brand Section - Left */}
           <motion.div
             initial={{ opacity: 0, y: -30 }}
@@ -83,9 +83,9 @@ const Footer = () => {
             className="flex-shrink-0 space-y-5"
           >
             <img
-              src={assets.salesbie_logo}
+              src={assets.LeadWisdomLogo}
               alt="B2BReports Logo"
-              className="h-20"
+              className="h-12 md:h-12 w-auto object-contain"
             />
 
             <div>
@@ -117,9 +117,9 @@ const Footer = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.25 }}
             viewport={{ once: true }}
-            className="lg:pl-6"
+            className="xl:pl-4"
           >
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-5">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
               Asset Types
             </h3>
             <ul className="space-y-3 text-base text-gray-600 dark:text-gray-400">
@@ -152,19 +152,19 @@ const Footer = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
             viewport={{ once: true }}
-            className="lg:pl-6 min-w-0 text-center"
+            className="xl:pl-4 min-w-0"
           >
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-5">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
               Latest Resources
             </h3>
             {latestResources.length > 0 ? (
               <ul className="space-y-3 text-base text-gray-600 dark:text-gray-400">
                 {latestResources.map((resource) => (
-                  <li key={resource.id} className="flex justify-center">
+                  <li key={resource.id}>
                     <button
                       type="button"
                       onClick={() => window.open(`/resource/${resource.id}`, "_blank", "noopener,noreferrer")}
-                      className="block max-w-[260px] text-center hover:text-primary transition leading-relaxed whitespace-normal break-words"
+                      className="block max-w-[260px] text-left hover:text-primary transition leading-relaxed whitespace-normal break-words"
                     >
                       {getFirstThreeWords(resource.title || "Untitled Resource")}
                     </button>
@@ -184,8 +184,8 @@ const Footer = () => {
             viewport={{ once: true }}
             className="flex-shrink-0"
           >
-            <div className="mt-6">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-5">Our Newsletter</h3>
+            <div className="mt-2 md:mt-4">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Our Newsletter</h3>
               <form onSubmit={handleSubscribe} className="flex overflow-hidden rounded-md border border-gray-300 dark:border-gray-600">
                 <input
                   type="email"
@@ -215,13 +215,13 @@ const Footer = () => {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.4 }}
         viewport={{ once: true }}
-        className="py-5 text-center text-sm text-gray-600 dark:text-gray-400"
+        className="py-3 text-center text-sm text-gray-600 dark:text-gray-400"
       >
-        <p className="font-medium text-gray-700 dark:text-gray-300">
+        <p className="font-medium text-gray-700 dark:text-gray-300 text-xs md:text-sm">
           &copy; All Rights Reserved. Copyright {new Date().getFullYear()}{' '}
           <span className="font-semibold text-gray-900 dark:text-white">B2BReports.</span>
         </p>
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-base">
+        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs md:text-sm">
           <Link to="/unsubscribe" className="text-primary hover:underline">
             Unsubscribe
           </Link>

@@ -26,22 +26,6 @@ svg {
   height: auto;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  * {
-    cursor: none;
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  * {
-    cursor: auto !important;
-  }
-
-  .custom-cursor {
-    display: none !important;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -50,10 +34,6 @@ svg {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .custom-cursor {
-    display: none !important;
   }
 }
 
