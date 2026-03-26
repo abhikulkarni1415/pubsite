@@ -7,6 +7,23 @@ import { Toaster } from 'react-hot-toast'
 import ScrollToTop from './components/ScrollToTop'
 import ProtectedRoutes from './utils/ProtectedRoutes'
 
+const applyPendingRedirect = () => {
+  if (typeof window === 'undefined') return
+
+  const url = new URL(window.location.href)
+  const redirectPath = url.searchParams.get('redirect')
+
+  if (!redirectPath || !redirectPath.startsWith('/')) return
+
+  url.searchParams.delete('redirect')
+  const remainingSearch = url.searchParams.toString()
+  const restoredUrl = `${redirectPath}${remainingSearch ? `?${remainingSearch}` : ''}`
+
+  window.history.replaceState(null, '', restoredUrl)
+}
+
+applyPendingRedirect()
+
 const ExplorePage = lazy(() => import('./components/ExplorePage'))
 const ContactUs = lazy(() => import('./components/ContactUs'))
 const Footer = lazy(() => import('./components/Footer'))
