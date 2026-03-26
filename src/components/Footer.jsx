@@ -72,8 +72,8 @@ const Footer = () => {
       className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700"
     >
       {/* Footer Main Content */}
-      <div className="container-custom pt-8 pb-4 md:pt-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-7 md:gap-8 xl:gap-10 mb-6">
+      <div className="container-custom py-6 md:py-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 md:gap-6 xl:gap-8 mb-4">
           {/* Brand Section - Left */}
           <motion.div
             initial={{ opacity: 0, y: -30 }}
@@ -215,13 +215,13 @@ const Footer = () => {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.4 }}
         viewport={{ once: true }}
-        className="py-4 text-center text-sm text-gray-600 dark:text-gray-400"
+        className="py-3 text-center text-sm text-gray-600 dark:text-gray-400"
       >
-        <p className="font-medium text-gray-700 dark:text-gray-300">
+        <p className="font-medium text-gray-700 dark:text-gray-300 text-xs md:text-sm">
           &copy; All Rights Reserved. Copyright {new Date().getFullYear()}{' '}
           <span className="font-semibold text-gray-900 dark:text-white">B2BReports.</span>
         </p>
-        <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-base">
+        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs md:text-sm">
           <Link to="/unsubscribe" className="text-primary hover:underline">
             Unsubscribe
           </Link>

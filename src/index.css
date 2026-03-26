@@ -26,37 +26,6 @@ svg {
   height: auto;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  * {
-    cursor: none;
-  }
-}
-
-@media (hover: none), (pointer: coarse) {
-  * {
-    cursor: auto !important;
-  }
-
-  .custom-cursor {
-    display: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .custom-cursor {
-    display: none !important;
-  }
-}
-
 /* Typography Scale - 8px baseline */
 .text-h1 { font-size: 3rem; line-height: 3.5rem; font-weight: 700; letter-spacing: -0.02em; } /* 48px */
 .text-h2 { font-size: 2.25rem; line-height: 2.75rem; font-weight: 700; letter-spacing: -0.01em; } /* 36px */

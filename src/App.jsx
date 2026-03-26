@@ -67,7 +67,6 @@ const setFaviconLinks = (href) => {
 const AppLayout = () => {
   const [theme, setTheme] = useState(getInitialTheme)
   const [isContactModalOpen, setIsContactModalOpen] = useState(false)
-  const [showCustomCursor, setShowCustomCursor] = useState(false)
   const location = useLocation()
   const isResourceDetailPage = location.pathname.startsWith('/resource/')
 
@@ -85,64 +84,6 @@ const AppLayout = () => {
     const href = isResourceRoute ? '/resource-favicon.ico?v=resource' : '/favicon.ico?v=main'
     setFaviconLinks(href)
   }, [location.pathname])
-
-  const dotRef = useRef(null)
-  const outlineRef = useRef(null)
-
-  // Refs for custom cursor position tracking 
-  const mouse = useRef({x: 0, y: 0})
-  const position = useRef({x: 0, y: 0})
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-
-    const mediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-
-    const syncCursorMode = () => {
-      setShowCustomCursor(mediaQuery.matches && !prefersReducedMotion.matches)
-    }
-
-    syncCursorMode()
-    mediaQuery.addEventListener('change', syncCursorMode)
-    prefersReducedMotion.addEventListener('change', syncCursorMode)
-
-    return () => {
-      mediaQuery.removeEventListener('change', syncCursorMode)
-      prefersReducedMotion.removeEventListener('change', syncCursorMode)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!showCustomCursor) return undefined
-
-    const handelMouseMove = (e) => {
-      mouse.current.x = e.clientX
-      mouse.current.y = e.clientY
-    }
-
-    document.addEventListener('mousemove', handelMouseMove)
-
-    let rafId
-
-    const animate = () => {
-      position.current.x += (mouse.current.x - position.current.x) * 0.1
-      position.current.y += (mouse.current.y - position.current.y) * 0.1
-
-      if (dotRef.current && outlineRef.current) {
-        dotRef.current.style.transform = `translate3D(${mouse.current.x -6}px, ${mouse.current.y -6}px, 0)`
-        outlineRef.current.style.transform = `translate3D(${position.current.x -20}px, ${position.current.y -20}px, 0)`
-      }
-      rafId = requestAnimationFrame(animate)
-    }
-
-    rafId = requestAnimationFrame(animate)
-
-    return() => {
-      document.removeEventListener('mousemove', handelMouseMove)
-      cancelAnimationFrame(rafId)
-    }
-  }, [showCustomCursor])
 
   return (
     <div className={`relative bg-gray-50 dark:bg-gray-950 transition-colors overflow-hidden${!isResourceDetailPage ? ' site-content' : ''}`}>
@@ -193,21 +134,7 @@ const AppLayout = () => {
           </Suspense>
         )}
 
-        {/* Custom Cursor Ring */}
-        {showCustomCursor && (
-          <>
-            <div
-              ref={outlineRef}
-              className="custom-cursor custom-cursor-outline fixed top-0 left-0 h-10 w-10 rounded-full border border-primary pointer-events-none z-[9999]"
-              style={{ transition: 'transform 0.1s ease-out' }}
-            />
-            {/* Custom Cursor Dot */}
-            <div
-              ref={dotRef}
-              className="custom-cursor custom-cursor-dot fixed top-0 left-0 h-3 w-3 rounded-full bg-primary pointer-events-none z-[9999]"
-            />
-          </>
-        )}
+
       </div>
     )
   }

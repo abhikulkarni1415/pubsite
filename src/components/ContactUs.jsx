@@ -102,13 +102,13 @@ const ContactUs = ({ isOpen, onClose }) => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="pointer-events-auto relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-gray-200 bg-gray-50 shadow-2xl dark:border-gray-800 dark:bg-gray-950 cursor-none scrollbar-hide"
+              className="pointer-events-auto relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-gray-200 bg-gray-50 shadow-2xl dark:border-gray-800 dark:bg-gray-950 scrollbar-hide"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
               onClick={(event) => event.stopPropagation()}
             >
               <button
                 onClick={onClose}
-                className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-colors hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 cursor-none"
+                className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-md transition-colors hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700"
                 aria-label="Close contact form"
               >
                 <svg className="h-5 w-5 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -138,7 +138,7 @@ const ContactUs = ({ isOpen, onClose }) => {
                       type="text"
                       name="name"
                       placeholder="Enter your name"
-                      className="input-field cursor-none"
+                      className="input-field"
                       required
                     />
                   </div>
@@ -151,7 +151,7 @@ const ContactUs = ({ isOpen, onClose }) => {
                       type="email"
                       name="email"
                       placeholder="Enter your email"
-                      className={`input-field cursor-none ${formErrors.email ? "error" : ""}`}
+                      className={`input-field ${formErrors.email ? "error" : ""}`}
                       required
                       onChange={() => setFormErrors({ ...formErrors, email: null })}
                     />
@@ -166,7 +166,7 @@ const ContactUs = ({ isOpen, onClose }) => {
                       <select
                         name="countryCode"
                         defaultValue="+91"
-                        className="input-field cursor-none"
+                        className="input-field"
                         aria-label="Country code"
                       >
                         <option value="+91">+91 (IN)</option>
@@ -181,7 +181,7 @@ const ContactUs = ({ isOpen, onClose }) => {
                         type="tel"
                         name="mobile"
                         placeholder="Enter your 10-digit mobile number"
-                        className={`input-field cursor-none ${formErrors.mobile ? "error" : ""}`}
+                        className={`input-field ${formErrors.mobile ? "error" : ""}`}
                         maxLength="15"
                         required
                         onChange={() => setFormErrors({ ...formErrors, mobile: null })}
@@ -198,7 +198,7 @@ const ContactUs = ({ isOpen, onClose }) => {
                       rows={5}
                       name="message"
                       placeholder="Tell us how we can help..."
-                      className="input-field cursor-none"
+                      className="input-field"
                     />
                   </div>
 

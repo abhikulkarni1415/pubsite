@@ -3,7 +3,6 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import techreportsLogo from "../assets/techreports.png";
 import { motion } from "framer-motion";
 import { useAuth } from '../context/AuthContext';
-import ThemeToggleBtn from './ThemeToggleBtn';
 
 const Navbar = ({ onContactClick, theme, setTheme }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -215,14 +214,8 @@ const Navbar = ({ onContactClick, theme, setTheme }) => {
             ))}
           </div>
 
-          {/* Theme & CTA bottom area */}
+          {/* CTA bottom area */}
           <div className="mt-auto pt-6 border-t border-gray-200 dark:border-gray-700/60 flex flex-col gap-3">
-            <div className="flex items-center justify-between px-3">
-              <span className="text-sm text-gray-600 dark:text-gray-400">Appearance</span>
-              {theme && setTheme && (
-                <ThemeToggleBtn theme={theme} setTheme={setTheme} />
-              )}
-            </div>
             {isAuth ? (
               <button
                 onClick={handleLogout}
@@ -355,13 +348,6 @@ const Navbar = ({ onContactClick, theme, setTheme }) => {
           </div>
         </nav>
 
-        {/* Theme Toggle (Hidden on Mobile) */}
-        <div className="hidden lg:flex items-center">
-          {theme && setTheme && (
-            <ThemeToggleBtn theme={theme} setTheme={setTheme} />
-          )}
-        </div>
-
         {/* Auth Buttons (Hidden on Mobile) */}
         <div className="hidden lg:flex items-center">
           {isAuth ? (
@@ -381,7 +367,7 @@ const Navbar = ({ onContactClick, theme, setTheme }) => {
           )}
         </div>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile Menu Button - 3 Horizontal Lines */}
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
@@ -398,6 +384,11 @@ const Navbar = ({ onContactClick, theme, setTheme }) => {
             stroke="currentColor"
             strokeWidth={2}
           >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M3 6h18M3 12h18M3 18h18"
+            />
             <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
