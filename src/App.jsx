@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/Navbar'
@@ -6,6 +6,23 @@ import Hero from './components/Hero'
 import { Toaster } from 'react-hot-toast'
 import ScrollToTop from './components/ScrollToTop'
 import ProtectedRoutes from './utils/ProtectedRoutes'
+
+const applyPendingRedirect = () => {
+  if (typeof window === 'undefined') return
+
+  const url = new URL(window.location.href)
+  const redirectPath = url.searchParams.get('redirect')
+
+  if (!redirectPath || !redirectPath.startsWith('/')) return
+
+  url.searchParams.delete('redirect')
+  const remainingSearch = url.searchParams.toString()
+  const restoredUrl = `${redirectPath}${remainingSearch ? `?${remainingSearch}` : ''}`
+
+  window.history.replaceState(null, '', restoredUrl)
+}
+
+applyPendingRedirect()
 
 const ExplorePage = lazy(() => import('./components/ExplorePage'))
 const ContactUs = lazy(() => import('./components/ContactUs'))
@@ -25,15 +42,6 @@ const DoNotSellMyData = lazy(() => import('./components/DoNotSellMyData'))
 const ViewerInbox = lazy(() => import('./components/ViewerInbox'))
 const About = lazy(() => import('./components/About'))
 const Login = lazy(() => import('./components/Login'))
-
-const getInitialTheme = () => {
-  const saved = localStorage.getItem('theme')
-  if (saved === 'dark' || saved === 'light') return saved
-  if (typeof window !== 'undefined') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  }
-  return 'light'
-}
 
 const setFaviconLinks = (href) => {
   const head = document.head
@@ -65,15 +73,14 @@ const setFaviconLinks = (href) => {
 }
 
 const AppLayout = () => {
-  const [theme, setTheme] = useState(getInitialTheme)
   const [isContactModalOpen, setIsContactModalOpen] = useState(false)
   const location = useLocation()
   const isResourceDetailPage = location.pathname.startsWith('/resource/')
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-    localStorage.setItem('theme', theme)
-  }, [theme])
+    document.documentElement.classList.remove('dark')
+    localStorage.setItem('theme', 'light')
+  }, [])
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
@@ -86,10 +93,10 @@ const AppLayout = () => {
   }, [location.pathname])
 
   return (
-    <div className={`relative bg-gray-50 dark:bg-gray-950 transition-colors overflow-hidden${!isResourceDetailPage ? ' site-content' : ''}`}>
+    <div className={`relative bg-gray-50 overflow-hidden${!isResourceDetailPage ? ' site-content' : ''}`}>
         <Toaster />
         {!isResourceDetailPage && (
-          <Navbar theme={theme} setTheme={setTheme} onContactClick={() => setIsContactModalOpen(true)} />
+          <Navbar onContactClick={() => setIsContactModalOpen(true)} />
         )}
         <Routes>
           <Route path="/" element={
