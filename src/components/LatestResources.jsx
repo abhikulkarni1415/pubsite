@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from "framer-motion";
 import { getAllPublishedContent } from '../utils/dataManager';
 import ResourceCard from './ResourceCard';
 
 const LatestResources = () => {
-  const navigate = useNavigate();
   const [latestCards, setLatestCards] = useState([]);
   const [cardImages, setCardImages] = useState({});
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -109,7 +107,7 @@ const LatestResources = () => {
                       variants={cardVariants}
                       card={card}
                       imageSrc={cardImages[card.id] || card.image}
-                      onClick={() => navigate(`/resource/${card.id}`)}
+                      onClick={() => window.open(`/resource/${card.id}`, '_blank', 'noopener,noreferrer')}
                     />
                   );
                 })}

@@ -4,7 +4,7 @@ import assets from "../assets/assets";
 import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
 
-const Navbar = ({ onContactClick, theme, setTheme }) => {
+const Navbar = ({ onContactClick }) => {
   const [assetOpen, setAssetOpen] = useState(false);
   const [isHero, setIsHero] = useState(false);
   const leaveTimerRef = useRef(null);
