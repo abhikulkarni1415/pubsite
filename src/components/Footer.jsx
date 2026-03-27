@@ -105,7 +105,7 @@ const Footer = () => {
               <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
                 <span className="font-semibold">Email:</span>{" "}
                 <a href="mailto:infot@leadwisdoms.com" className="text-primary hover:underline">
-                  infot@leadwisdoms.com
+                  info@leadwisdoms.com
                 </a>
               </p>
             </div>
